@@ -151,8 +151,16 @@ namespace LarpTrainer {
         internal static void Bond(Lab lab, int tier) {
             // Respect the story's upper/lower bounds. Read the game's threshold for this tier.
             string[] keys = { "0x2948DE57", "0x8D39A637", "0x7B63028A", "0xF1ACEF1C" };
-            string log = lab.Exchange(N("0x3BD829C2732F126A", keys[tier]), N("0xE511D254B392363D", "$r 0"), "wait 200", N(BondGet));
-            Expect(log, BondGet, (ulong)tier);
+            const string threshold = "0x3BD829C2732F126A", current = "0x90E741FD01D39097";
+            string log = lab.Exchange(N(threshold, keys[tier]), N("0xE511D254B392363D", "$r 0"),
+                "wait 200", N(current), N(BondGet));
+            if (Value(log, BondGet) == (ulong)tier) return;
+            int requested = unchecked((int)(uint)Value(log, threshold));
+            float accepted = BitConverter.ToSingle(BitConverter.GetBytes((uint)Value(log, current)), 0);
+            if (float.IsNaN(accepted) || Math.Abs(accepted - requested) > 0.01f)
+                throw new IOException("游戏限制了此档位，已保留章节限制。");
+            // Level and displayed state are separate. Change the label only after the level matched.
+            Expect(lab.Exchange(N("0x3F29BC097139E9E0", tier.ToString(CultureInfo.InvariantCulture)), N(BondGet)), BondGet, (ulong)tier);
         }
         internal static void Profile(Lab lab, int who, int tier) {
             string role = who == 0 ? "0x257E5BAC" : "0x2FE5AF54";

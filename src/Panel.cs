@@ -109,6 +109,7 @@ namespace LarpTrainer {
             page.Controls.Add(Caption("键盘快捷键   ·   打开 Num Lock，切回游戏后使用"));
             page.Controls.Add(Caption("Num 0    无敌开关                 Num 1    无限弹匣开关"));
             page.Controls.Add(Caption("Num 2    应用目标余额           Num 3    自动补足余额开关"));
+            page.Controls.Add(Caption("Num 4–7  预留：每日无氧、有氧、饥饿、疲劳（待验证）"));
             page.Controls.Add(Caption("Num 8    清除当前警星           Num 9    当前允许的最高警星"));
             page.Controls.Add(Caption("Alt + Num 1    应用好感度      Alt + Num 2    应用犯罪侧写"));
             page.Controls.Add(Caption("Alt + Num 3    回满专注          Alt + Num 4    自动补充专注开关"));
@@ -117,8 +118,8 @@ namespace LarpTrainer {
             page.Controls.Add(Row(Caption("目标账户"), account, Caption("目标余额"), amount));
             page.Controls.Add(switches); page.Controls.Add(status);
             page.Controls.Add(Caption("游戏组件 Kerosene / ViceHook　·　角色机制参考 worldsmith by worldsmithh"));
-            account.SelectedIndexChanged += delegate { UpdateLimit(); Save(); };
             LoadSettings(); UpdateLimit(); Flags();
+            account.SelectedIndexChanged += delegate { UpdateLimit(); Save(); };
             amount.ValueChanged += delegate { Save(); };
             foreach (var box in new[] {bond,role,profile}) box.SelectedIndexChanged += delegate { Save(); };
             status.Text = "选择含 bin 和 mods 的目录，进入故事模式后按快捷键。";
@@ -139,7 +140,7 @@ namespace LarpTrainer {
                 var x = File.ReadAllLines(settingsFile);
                 if (x.Length != 6) return;
                 folder.Text = x[0];
-                account.SelectedIndex = Index(x[1], account.Items.Count);
+                account.SelectedIndex = Index(x[1], account.Items.Count); UpdateLimit();
                 decimal n; if (decimal.TryParse(x[2], out n)) amount.Value = Math.Max(1, Math.Min(amount.Maximum, n));
                 bond.SelectedIndex = Index(x[3],4); role.SelectedIndex = Index(x[4],2); profile.SelectedIndex = Index(x[5],4);
             } catch (IOException) {} catch (UnauthorizedAccessException) {}
