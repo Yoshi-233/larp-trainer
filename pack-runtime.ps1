@@ -41,8 +41,10 @@ try {
                     try { $inputStream.CopyTo($outStream) } finally { $outStream.Dispose() }
                 } finally { $inputStream.Dispose() }
             }
-            $notice = Join-Path $PSScriptRoot 'notices/MinHook-LICENSE.txt'
-            [void][IO.Compression.ZipFileExtensions]::CreateEntryFromFile($bundle, $notice, 'Kerosene/licenses/MinHook-LICENSE.txt')
+            foreach ($name in 'MinHook-LICENSE.txt','worldsmith.md','save-garage.txt') {
+                $notice = Join-Path (Join-Path $PSScriptRoot 'notices') $name
+                [void][IO.Compression.ZipFileExtensions]::CreateEntryFromFile($bundle, $notice, ('Kerosene/licenses/' + $name))
+            }
         } finally { $bundle.Dispose() }
     } finally { $file.Dispose() }
 } finally { $source.Dispose() }

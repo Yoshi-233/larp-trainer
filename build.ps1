@@ -6,7 +6,8 @@ if (!(Test-Path $csc)) { throw 'The Windows .NET Framework 4.x x64 compiler is r
 New-Item -ItemType Directory -Force build | Out-Null
 & (Join-Path $PSScriptRoot 'pack-runtime.ps1')
 $runtime = @('/reference:System.IO.Compression.dll', '/resource:build\runtime.zip,LarpTrainer.Runtime.zip', 'src\RuntimeSetup.cs')
-& $csc /nologo /warnaserror+ /codepage:65001 /optimize+ /platform:x64 /target:winexe /out:build\larp-trainer.exe /reference:System.Windows.Forms.dll /reference:System.Drawing.dll @runtime src\Lab.cs src\Launcher.cs src\Panel.cs src\Program.cs
+$fitness = @('/resource:src\FitnessSave.ps1,LarpTrainer.FitnessSave.ps1','/resource:src\fitness.cjs,LarpTrainer.fitness.cjs','src\FitnessSave.cs')
+& $csc /nologo /warnaserror+ /codepage:65001 /optimize+ /platform:x64 /target:winexe /out:build\larp-trainer.exe /reference:System.Windows.Forms.dll /reference:System.Drawing.dll @runtime @fitness src\Lab.cs src\Launcher.cs src\Panel.cs src\Program.cs
 if ($LASTEXITCODE) { exit $LASTEXITCODE }
 if ($Test) {
     & $csc /nologo /warnaserror+ /codepage:65001 /target:exe /out:build\protocol-tests.exe src\Lab.cs tests\ProtocolTests.cs

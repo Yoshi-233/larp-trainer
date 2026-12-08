@@ -9,6 +9,9 @@ using System.Text.RegularExpressions;
 using System.Threading;
 
 namespace LarpTrainer {
+    internal sealed class LabOccupiedException : IOException {
+        internal LabOccupiedException() : base("游戏指令正在执行，请等待当前回执。") {}
+    }
     internal sealed class Lab {
         readonly string commandFile, logFile;
         readonly Func<bool> running;
@@ -44,8 +47,9 @@ namespace LarpTrainer {
                 using (var log = new FileStream(logFile, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete)) {
                     log.Seek(0, SeekOrigin.End);
                     File.WriteAllText(temp, body, new UTF8Encoding(false));
-                    if (File.Exists(commandFile)) throw new IOException("Kerosene 的 lab.run 正在被占用，请等现有任务结束或移走旧文件。");
-                    File.Move(temp, commandFile);
+                    if (File.Exists(commandFile)) throw new LabOccupiedException();
+                    try { File.Move(temp, commandFile); }
+                    catch (IOException) { if (File.Exists(commandFile)) throw new LabOccupiedException(); throw; }
                     installed = true;
                     var lines = new StringBuilder();
                     string partial = "";
@@ -94,7 +98,7 @@ namespace LarpTrainer {
             ProfileCondition = "0x8E7E5529D775CC9F", FocusGet = "0xCB46515410D66217";
         internal static string N(string id, string args = "") { return "native " + id + (args.Length == 0 ? "" : " " + args); }
         internal static ulong Value(string log, string id) {
-            var hits = Regex.Matches(log, "^native " + id + @" .*?-> ([0-9a-fA-F]{16}) [0-9a-fA-F]{16}$", RegexOptions.Multiline);
+            var hits = Regex.Matches(log, "^native " + Regex.Escape(id) + @" .*?-> ([0-9a-fA-F]{16}) [0-9a-fA-F]{16}$", RegexOptions.Multiline);
             if (hits.Count == 0) throw new IOException("缺少游戏读回值 " + id);
             return ulong.Parse(hits[hits.Count-1].Groups[1].Value, NumberStyles.HexNumber, CultureInfo.InvariantCulture);
         }
@@ -129,6 +133,21 @@ namespace LarpTrainer {
             const string id = "0xD1F0E9882BD42914";
             return Value(lab.Exchange(N(id, actor)), id) != 0;
         }
+        internal const string IgnoreEveryone = "0x76DA47ADCB9CF589", IgnorePolice = "0x3CDC5451252F7504";
+        static readonly string[] ignorePlayer = { IgnoreEveryone, IgnorePolice,
+            "0xC1633965659D7DBA", "0xCC94A82A03884C23", "0xD8FBD72A131C3CB4",
+            "0x69669A8B7D0EE1ED", "0xC6E004E4798B2EC7" };
+        internal static void Stealth(Lab lab, string actor, bool enabled, bool clearExisting = false) {
+            string args = actor + (enabled ? " 1" : " 0");
+            var ops = new List<string>();
+            foreach (string id in ignorePlayer) ops.Add(N(id,args));
+            if (enabled && clearExisting) {
+                ops.Add(N("0x6D738559B1B46693",actor));
+                ops.Add(N(ClearFactionCrimes,actor + " " + LawFaction + " 0 0"));
+            }
+            string report = lab.Exchange(ops.ToArray());
+            foreach (string id in ignorePlayer) Value(report,id);
+        }
         internal static void God(Lab lab, bool on, string actor) {
             string flag = on ? "1" : "0", damage = on ? "0" : "1";
             string log = lab.Exchange(N("0x3BD903475A3C78C9", actor + " " + flag), N("0x46F179E0F2F92ADD", actor + " " + damage), N(DamageGet, actor));
@@ -139,14 +158,91 @@ namespace LarpTrainer {
             string log = lab.Exchange(N(id, actor + (on ? " 1" : " 0")));
             Value(log, id); // Setter returns void. This confirms dispatch, not rounds fired.
         }
-        internal static void Stars(Lab lab, bool max) {
+        internal const string CharacterId = "0x726FFB7950D1EB82", StatGet = "0x5BEA2E0B99571F5A",
+            StatSet = "0xC9441974E6FA0BD7";
+        internal static ulong Protagonist(Lab lab) {
+            ulong who = Value(lab.Exchange(N(CharacterId)), CharacterId);
+            if (who != 0x257E5BAC && who != 0x2FE5AF54) throw new IOException("当前角色不是杰森或露西娅。");
+            return who;
+        }
+        const string GetStatInt = "0x37FD10C1898043D5";
+        static int Workouts(Lab lab, ulong who) {
+            string owner = who == 0x257E5BAC ? "0x25350E5C" : "0xB3634B85";
+            // numworkoutscompleted, no qualifier, current protagonist. Keep the next scratch
+            // cell nonzero so Kerosene also prints a successful zero result.
+            string report = lab.Exchange("bset 0 0 0x0A5C48B6 0 " + owner + " 0xFFFFFFFF",
+                "bset 1 clear","bset 1 8 1",N(GetStatInt,"@0 @1"));
+            Expect(report,GetStatInt,1);
+            var m = Regex.Match(report,@"^native buf1 00000000([0-9A-Fa-f]{8}) 0000000000000001 ",RegexOptions.Multiline);
+            int count;
+            if (!m.Success || !int.TryParse(m.Groups[1].Value,NumberStyles.HexNumber,CultureInfo.InvariantCulture,out count) || count < 0)
+                throw new IOException("未能从当前角色读到训练次数。");
+            return count;
+        }
+        internal static string Workout(Lab lab, bool cardio) {
+            ulong who = Protagonist(lab);
+            int before = Workouts(lab,who);
+            string exercise = cardio ? "0xC98031BF" : "0xF1E57A28";
+            const string start = "0x2D863BDBD9D067A5", finish = "0xE5DA754A18F1D809";
+            string report = lab.Exchange(N(start,"0 " + exercise),N(finish,"0 " + exercise + (cardio ? " 60 1" : " 12 1")), "wait 350");
+            Value(report,start); Value(report,finish);
+            int after = Workouts(lab,who);
+            if (Protagonist(lab) != who || after != (long)before + 1)
+                throw new IOException("已提交一组训练，未确认完成数增加一次，请查看健身记录后再试。");
+            return (cardio ? "有氧跑步机" : "无氧卧推") + "完成，游戏训练次数 " + before + " → " + after + "。";
+        }
+        internal static string SetNeed(Lab lab, bool fatigue, int target) {
+            if (target < 0 || target > 100) throw new ArgumentOutOfRangeException("target");
+            ulong who = Protagonist(lab);
+            // PedAttribute::AttributeType, SA_Hunger = 9 and SA_Fatigued = 10.
+            // Keep the same protagonist for both reads and the write, even across a player switch.
+            string args = "0x" + who.ToString("X8") + (fatigue ? " 10" : " 9");
+            ulong before = Value(lab.Exchange(N(StatGet, args)), StatGet);
+            if (before > 100) throw new IOException("角色属性读数超出 0–100，已取消操作。");
+            string log = lab.Exchange(N(StatSet, args + " " + target.ToString(CultureInfo.InvariantCulture)), N(StatGet, args));
+            Expect(log, StatGet, (ulong)target);
+            return (who == 0x257E5BAC ? "杰森" : "露西娅") + (fatigue ? "疲劳" : "饥饿")
+                + "属性已读回 " + before + " → " + target;
+        }
+        internal static string Stars(Lab lab, string actor, bool max) {
             ulong n = max ? Value(lab.Exchange(N(WantedMax)), WantedMax) : 0;
             if (max && (n < 1 || n > 6)) throw new IOException("当前剧情阶段没有可用的警星上限。");
-            var ops = new List<string> { N("0x6D738559B1B46693", "me") };
-            if (max) ops.Add(N("0x88C97E5E37D82C5F", "me " + n));
+            var ops = new List<string> { N("0x6D738559B1B46693", actor) };
+            if (max) ops.Add(N("0x88C97E5E37D82C5F", actor + " " + n));
             ops.Add("wait 200");
-            ops.Add(N(WantedGet, "me"));
-            Expect(lab.Exchange(ops.ToArray()), WantedGet, n);
+            ops.Add(N(WantedGet, actor));
+            ulong actual = Value(lab.Exchange(ops.ToArray()),WantedGet);
+            if (n == 6 && actual == 5) return "游戏报告上限 6 星，当前实际为 5 星。";
+            if (actual != n) throw new IOException("游戏实际为 " + actual + " 星，未达到目标 " + n + " 星。");
+            return "游戏已确认 " + actual + " 星。";
+        }
+        const string LawFaction = "0x11CA4541", CrimeRecord = "0x15FA506FF1BA23FF",
+            LawStanding = "0x1DF6322485C715F2", InHeatArea = "0x5AF525F1D06C8F78",
+            ClearFactionCrimes = "0xD2E370F78B14A944", CurrentLawFaction = "0x9AB9EA8A6F0865EC";
+        static bool Heat(Lab lab, string actor, string faction) {
+            string zero = actor + " 0 0 0 1", four = actor + " 4 0 0 1";
+            string report = lab.Exchange(N(CrimeRecord,zero),N(CrimeRecord,four),N(LawStanding,actor + " " + faction + " " + actor + " 1"),
+                N(InHeatArea,actor + " " + faction));
+            bool record0 = Value(report,CrimeRecord + " " + zero) != 0, record4 = Value(report,CrimeRecord + " " + four) != 0;
+            ulong standing = Value(report,LawStanding), inArea = Value(report,InHeatArea);
+            return record0 || record4 || standing != 0 || inArea != 0;
+        }
+        internal static string ClearHeat(Lab lab, string actor) {
+            bool before = Heat(lab,actor,LawFaction);
+            ulong faction = Value(lab.Exchange(N(CurrentLawFaction,actor)),CurrentLawFaction);
+            string local = "0x" + ((uint)faction).ToString("X8");
+            var ops = new List<string> { N(ClearFactionCrimes,actor + " " + LawFaction + " 0 0") };
+            if (faction != 0 && local != LawFaction) {
+                before |= Heat(lab,actor,local);
+                ops.Add(N(ClearFactionCrimes,actor + " " + local + " 0 0"));
+            }
+            ops.Add("wait 350");
+            Value(lab.Exchange(ops.ToArray()),ClearFactionCrimes);
+            bool remaining = Heat(lab,actor,LawFaction);
+            if (faction != 0 && local != LawFaction) remaining |= Heat(lab,actor,local);
+            ulong stars = Value(lab.Exchange(N(WantedGet,actor)),WantedGet);
+            if (remaining) throw new IOException("仍有警方关注记录。当前 " + stars + " 星，请脱离追捕后再试。");
+            return (before ? "警方关注已清除" : "已检查，当前没有残留关注") + "，当前 " + stars + " 星。";
         }
         internal static void Bond(Lab lab, int tier) {
             // Respect the story's upper/lower bounds. Read the game's threshold for this tier.
@@ -172,10 +268,40 @@ namespace LarpTrainer {
             string log = lab.Exchange(N("0x4FA3A918D3A62600", role + " " + bits), N(ProfileGet, role));
             Expect(log, ProfileGet, levels[tier]);
         }
-        internal static void Focus(Lab lab) {
-            string log = lab.Exchange(N("0x74C5D2DAF356C98E", "me 0 0x3F800000"), N(FocusGet, "me 0"));
-            float value = BitConverter.ToSingle(BitConverter.GetBytes((uint)Value(log, FocusGet)), 0);
-            if (float.IsNaN(value) || float.IsInfinity(value) || value < 0.99f) throw new IOException("专注槽没有确认回满。");
+        internal const string StaminaGet = "0x76C5574A88A5E358", StaminaMax = "0x49EC11AA34BD501D",
+            DrainGet = "0xA65F76A47DA0922A", DrainSet = "0x7A276DB410A5C2DD";
+        static float FloatValue(string report, string id) {
+            float value = BitConverter.ToSingle(BitConverter.GetBytes((uint)Value(report,id)),0);
+            if (float.IsNaN(value) || float.IsInfinity(value) || value < 0) throw new IOException("游戏返回了无效的体能读数。");
+            return value;
+        }
+        internal static uint LockStamina(Lab lab, string actor) {
+            string prior = lab.Exchange(N(DrainGet,actor),N(StaminaMax,actor));
+            FloatValue(prior,DrainGet);
+            if (FloatValue(prior,StaminaMax) <= 0) throw new IOException("当前角色没有可用的体力槽。");
+            uint original = (uint)Value(prior,DrainGet);
+            string report = lab.Exchange(N("0x76405DE098A97F2F",actor + " 0x42C80000"),
+                N(DrainSet,actor + " 0"),N(DrainGet,actor),N(StaminaGet,actor),N(StaminaMax,actor));
+            try {
+                Expect(report,DrainGet,0);
+                if (Math.Abs(FloatValue(report,StaminaGet) - FloatValue(report,StaminaMax)) > 0.05f)
+                    throw new IOException("游戏没有确认体力已满。");
+            } catch (IOException) { UnlockStamina(lab,actor,original); throw; }
+            return original;
+        }
+        internal static void UnlockStamina(Lab lab, string actor, uint original) {
+            // A mission may have already replaced our modifier with its own.
+            if (Value(lab.Exchange(N(DrainGet,actor)),DrainGet) != 0) return;
+            Expect(lab.Exchange(N(DrainSet,actor + " 0x" + original.ToString("X8")),N(DrainGet,actor)),DrainGet,original);
+        }
+        internal static bool StaminaLocked(Lab lab, string actor) {
+            return Value(lab.Exchange(N(DrainGet,actor)),DrainGet) == 0;
+        }
+        internal static float Focus(Lab lab, string actor) {
+            string log = lab.Exchange(N("0x74C5D2DAF356C98E", actor + " 0 0x3F800000"), N(FocusGet, actor + " 0"));
+            float value = FloatValue(log,FocusGet);
+            if (value < 0.99f) throw new IOException("专注槽没有确认回满。");
+            return value;
         }
     }
 }
