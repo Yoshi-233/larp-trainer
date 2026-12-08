@@ -12,6 +12,7 @@ class LauncherTests {
         if (args.Length == 1 && args[0] == "--fixture") { Thread.Sleep(30000); return; }
 
         string root = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N"));
+        Environment.SetEnvironmentVariable("LOCALAPPDATA", Path.Combine(root, "profile"));
         string bin = Path.Combine(root, "bin");
         Directory.CreateDirectory(bin);
         string exe = Path.Combine(bin, "larp.exe");

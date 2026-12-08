@@ -12,12 +12,22 @@ namespace LarpTrainer {
         internal readonly string Root, Exe;
         readonly Process process;
         internal int Id { get { return process.Id; } }
-        internal string Mods { get { return Path.Combine(Root, "mods"); } }
+        internal string Mods { get { return RuntimeSetup.Resolve(Exe, RuntimeSetup.UserMods); } }
         internal bool HasLab {
             get {
                 return File.Exists(Path.Combine(Mods, "Kerosene.asi"))
                     && File.Exists(Path.Combine(Mods, "ViceHook.dll"));
             }
+        }
+
+        internal bool? HookLoaded() {
+            try {
+                string expected = Path.Combine(Mods, RuntimeSetup.Hook);
+                foreach (ProcessModule module in process.Modules) {
+                    if (string.Equals(module.FileName, expected, StringComparison.OrdinalIgnoreCase)) return true;
+                }
+                return false;
+            } catch (Win32Exception) { return null; } catch (InvalidOperationException) { return null; }
         }
 
         Game(Process p, string path) {

@@ -35,14 +35,17 @@ namespace LarpTrainer {
     }
 
     internal sealed class Panel : Form {
-        const string RuntimeUrl = "https://github.com/ACDevkit/Kerosene/releases/tag/v0.9.2-alpha";
+        readonly Button prepare;
+        bool preparing;
+        bool? hookLoaded;
+        long nextModuleCheck;
         readonly string settingsFile;
         readonly TextBox folder = new TextBox { Dock = DockStyle.Fill, ReadOnly = true };
         readonly ComboBox account = Choice(Actions.Accounts), bond = Choice(Actions.Bonds),
             role = Choice(new[] { "杰森", "露西娅" }), profile = Choice(Actions.Profiles);
         readonly NumericUpDown amount = new NumericUpDown { Minimum = 1, Maximum = 20000, Value = 10000, ThousandsSeparator = true, Width = 125 };
         readonly Label status = new Label { AutoSize = true, MaximumSize = new Size(690, 0) };
-        readonly Label detected = new Label { AutoSize = true };
+        readonly Label detected = new Label { AutoSize = true, MaximumSize = new Size(690, 0) };
         readonly Label switches = new Label { AutoSize = true };
         readonly System.Windows.Forms.Timer timer = new System.Windows.Forms.Timer { Interval = 25 };
         readonly bool[] held = new bool[10];
@@ -67,7 +70,7 @@ namespace LarpTrainer {
         }
         internal Panel(string file) {
             settingsFile = file;
-            Text = "LARP Trainer  ·  开发版";
+            Text = "LARP Trainer  ·  0.1.1";
             Font = new Font("Microsoft YaHei UI", 10);
             AutoScaleMode = AutoScaleMode.Dpi; StartPosition = FormStartPosition.CenterScreen;
             ClientSize = new Size(760, 500); MinimumSize = new Size(600, 450);
@@ -77,13 +80,14 @@ namespace LarpTrainer {
             var path = new TableLayoutPanel { ColumnCount = 3, AutoSize = true, Dock = DockStyle.Fill };
             path.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,100)); path.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize)); path.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
             path.Controls.Add(folder); path.Controls.Add(Button("选择 LARP 目录", Browse));
-            path.Controls.Add(Button("获取运行组件", delegate { Process.Start(new ProcessStartInfo(RuntimeUrl) { UseShellExecute = true }); }));
+            prepare = Button("准备运行组件", PrepareRuntime);
+            path.Controls.Add(prepare);
             page.Controls.Add(path);
             page.Controls.Add(detected);
             page.Controls.Add(Caption("键盘快捷键   ·   打开 Num Lock，切回游戏后使用"));
             page.Controls.Add(Caption("Num 0    无敌开关                 Num 1    无限弹匣开关"));
             page.Controls.Add(Caption("Num 2    应用目标余额           Num 3    自动补足余额开关"));
-            page.Controls.Add(Caption("Num 4–7  预留：每日无氧、有氧、饥饿、疲劳（待验证）"));
+            page.Controls.Add(Caption("Num 4–7  预留：每日无氧、有氧、饥饿、疲劳（待实现）"));
             page.Controls.Add(Caption("Num 8    清除当前警星           Num 9    当前允许的最高警星"));
             page.Controls.Add(Caption("Alt + Num 1    应用好感度      Alt + Num 2    应用犯罪侧写"));
             page.Controls.Add(Caption("Alt + Num 3    回满专注          Alt + Num 4    自动补充专注开关"));
@@ -97,13 +101,28 @@ namespace LarpTrainer {
             amount.ValueChanged += delegate { Save(); };
             foreach (var box in new[] {bond,role,profile}) box.SelectedIndexChanged += delegate { Save(); };
             detected.Text = "正在检测已启动的 LARP…";
-            status.Text = "";
+            status.Text = "第一次使用请点「准备运行组件」，再正常启动游戏。";
             timer.Tick += delegate { TickKeys(); }; timer.Start();
             FormClosing += OnClose;
         }
         void UpdateLimit() { amount.Maximum = account.SelectedIndex == 0 ? 20000 : 999999999; }
+        async void PrepareRuntime() {
+            if (preparing || busy || closing) return;
+            preparing = true; prepare.Enabled = false;
+            status.Text = "正在校验并准备内置组件…";
+            try {
+                string exe = detectedPath ?? RuntimeSetup.SelectedExe(folder.Text);
+                string userMods = RuntimeSetup.UserMods;
+                bool added = await Task.Run(() => RuntimeSetup.Prepare(exe, userMods));
+                nextCheck = nextModuleCheck = 0;
+                string path = RuntimeSetup.Resolve(exe, userMods);
+                status.Text = (added ? "已准备组件。" : "已找到配套组件。") +
+                    (gamePid == 0 ? "现在可以启动 LARP。" : "请查看上方的本次加载状态。") + " 位置：" + path;
+            } catch (Exception ex) { status.Text = "准备失败。" + ex.Message; }
+            finally { preparing = false; prepare.Enabled = true; }
+        }
         void Browse() {
-            if (busy || god || ammo || floor || focusLock) { status.Text = "请先关闭已启用的功能，再切换目录。"; return; }
+            if (preparing || busy || god || ammo || floor || focusLock) { status.Text = "请先关闭已启用的功能，再切换目录。"; return; }
             using (var pick = new FolderBrowserDialog { Description = "选择包含 bin 和 mods 的 LARP 根目录", SelectedPath = folder.Text }) {
                 if (pick.ShowDialog(this) != DialogResult.OK) return;
                 folder.Text = pick.SelectedPath; Save();
@@ -147,8 +166,11 @@ namespace LarpTrainer {
             }
         }
         void ShowDetection() {
-            string info = hasLab ? "已找到运行组件，按键时检查游戏回执"
-                : "已检测到原版启动器，当前构建的游戏修改功能需要 Kerosene";
+            string info;
+            if (!hasLab) info = "请点「准备运行组件」。首次准备完成后，保存进度并重启游戏。";
+            else if (hookLoaded == false) info = "已找到组件，当前游戏尚未加载 ViceHook。初次安装请保存进度并重启游戏。";
+            else if (hookLoaded == true) info = "本次游戏已加载 ViceHook，进入故事模式后按键检查游戏回执。";
+            else info = "已找到组件。进入故事模式后按键检查游戏回执。";
             detected.Text = "LARP " + launcherVersion + "  ·  " + info;
         }
         void TickKeys() {
@@ -172,17 +194,20 @@ namespace LarpTrainer {
                         hasLab = g.HasLab;
                         if (changed) {
                             launcherVersion = "正在识别版本…";
-                            status.Text = "";
+                            hookLoaded = null; nextModuleCheck = 0;
                             Identify(g.Exe, pid);
+                        }
+                        if (hasLab && hookLoaded != true && nowMs >= nextModuleCheck) {
+                            hookLoaded = g.HookLoaded(); nextModuleCheck = nowMs + 3000;
                         }
                         ShowDetection();
                     }
                 } catch (IOException ex) {
-                    gamePid = 0; hasLab = false; detectedPath = null; detected.Text = ex.Message;
+                    gamePid = 0; hasLab = false; hookLoaded = null; detectedPath = null; detected.Text = ex.Message;
                 }
                 if (!busy && session != 0 && gamePid != session) Reset();
             }
-            if (fg == 0 || fg != gamePid || !hasLab || busy || closing) return;
+            if (fg == 0 || fg != gamePid || !hasLab || hookLoaded == false || preparing || busy || closing) return;
             if (toggleMaster) { active = !active; Flags(); Chime.Play(active ? 0 : 1); return; }
             if (!active) return;
             if (press >= 0 && !shift && !ctrl) {
@@ -235,6 +260,7 @@ namespace LarpTrainer {
             } finally { busy = false; Flags(); nextRefresh = clock.ElapsedMilliseconds + 3500; }
         }
         async void OnClose(object sender, FormClosingEventArgs e) {
+            if (preparing) { e.Cancel = true; status.Text = "正在准备运行组件，请稍候。"; return; }
             if (closing) { e.Cancel = true; return; }
             if (busy) { e.Cancel = true; status.Text = "请等待本次游戏回执，再关闭窗口。"; return; }
             if (!god && !ammo) return;

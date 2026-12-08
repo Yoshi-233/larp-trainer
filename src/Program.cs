@@ -6,9 +6,9 @@ using System.Threading;
 using System.Windows.Forms;
 [assembly: AssemblyTitle("LARP Trainer")]
 [assembly: AssemblyProduct("larp-trainer")]
-[assembly: AssemblyVersion("0.1.0.0")]
-[assembly: AssemblyFileVersion("0.1.0.1")]
-[assembly: AssemblyInformationalVersion("development")]
+[assembly: AssemblyVersion("0.1.1.0")]
+[assembly: AssemblyFileVersion("0.1.1.0")]
+[assembly: AssemblyInformationalVersion("0.1.1")]
 namespace LarpTrainer {
     internal static class Program {
         [STAThread]
@@ -18,7 +18,7 @@ namespace LarpTrainer {
             if (args.Length == 1 && args[0] == "--smoke-test") {
                 using (var panel = new Panel(Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N"), "test.cfg"))) {
                     panel.Show(); Application.DoEvents();
-                    return panel.Visible && panel.Text.Contains("开发版") ? 0 : 1;
+                    return panel.Visible && panel.Text.Contains("0.1.1") && typeof(Program).Assembly.GetManifestResourceInfo("LarpTrainer.Runtime.zip") != null ? 0 : 1;
                 }
             }
             bool owner;
