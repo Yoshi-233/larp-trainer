@@ -4,11 +4,15 @@ Windows 上的 LARP 故事模式中文修改器。每项功能都有按钮和游
 
 ## 安装与启动
 
-1. 在发布页下载 `larp-trainer.exe`，在 Windows 10/11 x64 上双击运行，需要 .NET Framework 4.8。[正式发行版](https://github.com/Yoshi-233/larp-trainer/releases/latest)
-2. 首次点 **准备运行组件**，面板会校验内置的 Kerosene 0.9.2-alpha 和 ViceHook。如果游戏已经开着，保存并正常退出，再用平常的启动器进游戏。以后可以先开游戏再开面板。
-3. 读入故事存档，等角色可以自由活动。面板显示已加载 ViceHook 后就能使用。鼠标操作时保持游戏继续运行，键盘操作时打开 **Num Lock**。笔记本没有数字小键盘可直接点按钮。
+已经能用 LARP 进入故事模式的玩家，只需下载一个 `larp-trainer.exe`，用自己的游戏和存档即可。修改器 0.2.0 实测搭配官方 Windows 版 LARP 1.2.6-rc.1 和游戏 1.0.2.1（1794606036）。面板也能识别官方 LARP 1.2.4 和 1.2.5。[下载 0.2.0 修改器 EXE](https://github.com/Yoshi-233/larp-trainer/releases/download/0.2.0/larp-trainer.exe) · [实测的 LARP 版本](https://github.com/larpcity/larp/releases/tag/v1.2.6-rc.1)
 
-面板识别 LARP 官方 Windows 版 1.2.4、1.2.5 和 1.2.6-rc.1。游戏构建须为 1.0.2.1（1794606036）。组件默认装到 `%LOCALAPPDATA%\larp\mods`；面板会识别并复用匹配的手动安装。当前目录和预设记在 `%LOCALAPPDATA%\LarpTrainer\panel.cfg`。角色开关在新的游戏进程中默认关闭。
+1. 在 64 位 Windows 10/11 上双击 `larp-trainer.exe` 打开中文面板。EXE 可以放在桌面或 LARP 目录。面板需要 .NET Framework 4.8 或 4.8.1，如果系统提示缺少运行库，安装微软提供的 **4.8 运行时**。[微软运行时下载](https://dotnet.microsoft.com/zh-cn/download/dotnet-framework/net48)
+2. 首次点 **准备运行组件**。ViceHook 和 Kerosene 0.9.2-alpha 已打包在 EXE 中，面板会离线校验并安装。如果有多套 LARP，先点 **选择 LARP 目录**，选中含 `bin\larp.exe` 或 `larp.exe` 的那一套根目录。
+3. 保持面板打开，用平时的 LARP 启动器进入故事模式。如果准备组件时游戏已经开着，先保存，再重启游戏一次。面板显示「本次游戏已加载 ViceHook」且角色能自由活动后，就能用鼠标点面板按钮，或打开 **Num Lock** 在游戏里按数字小键盘快捷键。
+
+日常功能用内置组件即可。**力量和有氧一键满级** 首次使用会额外联网下载约 34 MiB 的 StorySave，之后复用本机缓存。保存和重进游戏的步骤见下方该功能的说明。
+
+组件默认安装到 `%LOCALAPPDATA%\larp\mods`，面板也会复用已手动安装且版本匹配的组件。当前目录和预设记在 `%LOCALAPPDATA%\LarpTrainer\panel.cfg`。角色开关在新的游戏进程中默认关闭。
 
 ## 快捷键和按钮
 
