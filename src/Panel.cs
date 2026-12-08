@@ -10,34 +10,6 @@ using System.Threading.Tasks;
 using System.Windows.Forms;
 
 namespace LarpTrainer {
-    internal sealed class Game : IDisposable {
-        readonly Process process;
-        internal readonly string Mods;
-        internal Game(string root, bool requireFocus) {
-            string expected = Path.Combine(root, "bin", "larp.exe");
-            if (!File.Exists(expected)) expected = Path.Combine(root, "larp.exe");
-            Mods = Path.Combine(root, "mods");
-            if (!File.Exists(Path.Combine(Mods, "Kerosene.asi")) || !File.Exists(Path.Combine(Mods, "ViceHook.dll")))
-                throw new IOException("请选择 LARP 根目录，并安装 Kerosene 的 larp 运行组件。");
-            uint fg = ForegroundPid();
-            foreach (var p in Process.GetProcessesByName("larp")) {
-                try {
-                    if ((!requireFocus || fg == p.Id) && string.Equals(p.MainModule.FileName, expected, StringComparison.OrdinalIgnoreCase)) {
-                        process = p; break;
-                    }
-                } catch (System.ComponentModel.Win32Exception) {} catch (InvalidOperationException) {}
-                p.Dispose();
-            }
-            if (process == null) throw new IOException("请启动所选目录中的 larp.exe 并进入游戏。");
-        }
-        internal int Id { get { return process.Id; } }
-        internal bool Running() { return !process.HasExited; }
-        public void Dispose() { process.Dispose(); }
-        [DllImport("user32.dll")] static extern IntPtr GetForegroundWindow();
-        [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr window, out uint id);
-        internal static uint ForegroundPid() { uint id; GetWindowThreadProcessId(GetForegroundWindow(), out id); return id; }
-    }
-
     internal static class Chime {
         // Three short original PCM tones. Keep their streams alive for async playback.
         static readonly SoundPlayer[] players = { Make(640, 925), Make(660, 395), Make(820, 820) };
@@ -70,6 +42,7 @@ namespace LarpTrainer {
             role = Choice(new[] { "杰森", "露西娅" }), profile = Choice(Actions.Profiles);
         readonly NumericUpDown amount = new NumericUpDown { Minimum = 1, Maximum = 20000, Value = 10000, ThousandsSeparator = true, Width = 125 };
         readonly Label status = new Label { AutoSize = true, MaximumSize = new Size(690, 0) };
+        readonly Label detected = new Label { AutoSize = true };
         readonly Label switches = new Label { AutoSize = true };
         readonly System.Windows.Forms.Timer timer = new System.Windows.Forms.Timer { Interval = 25 };
         readonly bool[] held = new bool[10];
@@ -94,7 +67,7 @@ namespace LarpTrainer {
         }
         internal Panel(string file) {
             settingsFile = file;
-            Text = "LARP Trainer  ·  0.1.0";
+            Text = "LARP Trainer  ·  开发版";
             Font = new Font("Microsoft YaHei UI", 10);
             AutoScaleMode = AutoScaleMode.Dpi; StartPosition = FormStartPosition.CenterScreen;
             ClientSize = new Size(760, 500); MinimumSize = new Size(600, 450);
@@ -106,6 +79,7 @@ namespace LarpTrainer {
             path.Controls.Add(folder); path.Controls.Add(Button("选择 LARP 目录", Browse));
             path.Controls.Add(Button("获取运行组件", delegate { Process.Start(new ProcessStartInfo(RuntimeUrl) { UseShellExecute = true }); }));
             page.Controls.Add(path);
+            page.Controls.Add(detected);
             page.Controls.Add(Caption("键盘快捷键   ·   打开 Num Lock，切回游戏后使用"));
             page.Controls.Add(Caption("Num 0    无敌开关                 Num 1    无限弹匣开关"));
             page.Controls.Add(Caption("Num 2    应用目标余额           Num 3    自动补足余额开关"));
@@ -122,7 +96,8 @@ namespace LarpTrainer {
             account.SelectedIndexChanged += delegate { UpdateLimit(); Save(); };
             amount.ValueChanged += delegate { Save(); };
             foreach (var box in new[] {bond,role,profile}) box.SelectedIndexChanged += delegate { Save(); };
-            status.Text = "选择含 bin 和 mods 的目录，进入故事模式后按快捷键。";
+            detected.Text = "正在检测已启动的 LARP…";
+            status.Text = "";
             timer.Tick += delegate { TickKeys(); }; timer.Start();
             FormClosing += OnClose;
         }
@@ -159,7 +134,23 @@ namespace LarpTrainer {
                 active ? "启用" : "暂停", god ? "开" : "关", ammo ? "开" : "关", floor ? "开" : "关", focusLock ? "开" : "关");
         }
         void Reset() { checkedSession = 0; session = 0; god = ammo = floor = focusLock = false; Flags(); }
-        string gameRoot; uint gamePid; long nextCheck;
+        string gameRoot, detectedPath, launcherVersion; uint gamePid; long nextCheck;
+        bool hasLab;
+        async void Identify(string path, uint pid) {
+            string version;
+            try { version = await Task.Run(() => Game.IdentifyBuild(path)); }
+            catch (IOException) { version = "无法读取启动器版本"; }
+            catch (UnauthorizedAccessException) { version = "无法读取启动器版本"; }
+            if (!IsDisposed && gamePid == pid && detectedPath == path) {
+                launcherVersion = version;
+                ShowDetection();
+            }
+        }
+        void ShowDetection() {
+            string info = hasLab ? "已找到运行组件，按键时检查游戏回执"
+                : "已检测到原版启动器，当前构建的游戏修改功能需要 Kerosene";
+            detected.Text = "LARP " + launcherVersion + "  ·  " + info;
+        }
         void TickKeys() {
             uint fg = Game.ForegroundPid();
             bool master = Down(0x11) && Down(0x12) && Down(0x24);
@@ -172,11 +163,26 @@ namespace LarpTrainer {
             long nowMs = clock.ElapsedMilliseconds;
             if (nowMs >= nextCheck || gameRoot != folder.Text) {
                 gameRoot = folder.Text; nextCheck = nowMs + 1000;
-                try { using (var g = new Game(gameRoot,false)) gamePid = (uint)g.Id; }
-                catch (Exception ex) { gamePid = 0; if (!busy) status.Text = ex.Message; }
+                try {
+                    using (var g = Game.Find(gameRoot, true)) {
+                        uint pid = (uint)g.Id;
+                        bool changed = gamePid != pid || detectedPath != g.Exe;
+                        gamePid = pid; detectedPath = g.Exe;
+                        folder.Text = gameRoot = g.Root;
+                        hasLab = g.HasLab;
+                        if (changed) {
+                            launcherVersion = "正在识别版本…";
+                            status.Text = "";
+                            Identify(g.Exe, pid);
+                        }
+                        ShowDetection();
+                    }
+                } catch (IOException ex) {
+                    gamePid = 0; hasLab = false; detectedPath = null; detected.Text = ex.Message;
+                }
                 if (!busy && session != 0 && gamePid != session) Reset();
             }
-            if (fg == 0 || fg != gamePid || busy || closing) return;
+            if (fg == 0 || fg != gamePid || !hasLab || busy || closing) return;
             if (toggleMaster) { active = !active; Flags(); Chime.Play(active ? 0 : 1); return; }
             if (!active) return;
             if (press >= 0 && !shift && !ctrl) {
@@ -188,7 +194,8 @@ namespace LarpTrainer {
             busy = true; nextRefresh = clock.ElapsedMilliseconds + 3500;
             int acct = account.SelectedIndex, target = (int)amount.Value, b = bond.SelectedIndex, r = role.SelectedIndex, p = profile.SelectedIndex;
             try {
-                using (var game = new Game(folder.Text,true)) {
+                using (var game = Game.Find(folder.Text, false, (int)gamePid)) {
+                    if (Game.ForegroundPid() != (uint)game.Id) return;
                     if (session != game.Id) Reset();
                     session = game.Id;
                     var lab = new Lab(game.Mods, game.Running);
@@ -233,7 +240,7 @@ namespace LarpTrainer {
             if (!god && !ammo) return;
             e.Cancel = true; closing = true; timer.Stop();
             try {
-                using (var g = new Game(folder.Text,false)) {
+                using (var g = Game.Find(folder.Text, false, session)) {
                     if (g.Id == session) {
                         var lab = new Lab(g.Mods, g.Running);
                         await Task.Run(delegate { lab.Exchange(); if (god && Actions.Exists(lab,godOwner)) Actions.God(lab,false,godOwner); if (ammo && Actions.Exists(lab,ammoOwner)) Actions.Ammo(lab,false,ammoOwner); });

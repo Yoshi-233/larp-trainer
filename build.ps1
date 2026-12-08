@@ -4,12 +4,16 @@ Set-Location $PSScriptRoot
 $csc = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
 if (!(Test-Path $csc)) { throw 'The Windows .NET Framework 4.x x64 compiler is required.' }
 New-Item -ItemType Directory -Force build | Out-Null
-& $csc /nologo /warnaserror+ /codepage:65001 /optimize+ /platform:x64 /target:winexe /out:build\larp-trainer.exe /reference:System.Windows.Forms.dll /reference:System.Drawing.dll src\Lab.cs src\Panel.cs src\Program.cs
+& $csc /nologo /warnaserror+ /codepage:65001 /optimize+ /platform:x64 /target:winexe /out:build\larp-trainer.exe /reference:System.Windows.Forms.dll /reference:System.Drawing.dll src\Lab.cs src\Launcher.cs src\Panel.cs src\Program.cs
 if ($LASTEXITCODE) { exit $LASTEXITCODE }
 if ($Test) {
     & $csc /nologo /warnaserror+ /codepage:65001 /target:exe /out:build\protocol-tests.exe src\Lab.cs tests\ProtocolTests.cs
     if ($LASTEXITCODE) { exit $LASTEXITCODE }
     & .\build\protocol-tests.exe
+    if ($LASTEXITCODE) { exit $LASTEXITCODE }
+    & $csc /nologo /warnaserror+ /codepage:65001 /platform:x64 /target:exe /out:build\launcher-tests.exe src\Launcher.cs tests\LauncherTests.cs
+    if ($LASTEXITCODE) { exit $LASTEXITCODE }
+    & .\build\launcher-tests.exe
     if ($LASTEXITCODE) { exit $LASTEXITCODE }
     $ui = Start-Process -FilePath (Resolve-Path build\larp-trainer.exe) -ArgumentList '--smoke-test' -PassThru
     if (!$ui.WaitForExit(20000)) { $ui.Kill(); throw 'UI smoke test timed out.' }

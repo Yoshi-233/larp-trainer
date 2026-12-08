@@ -2,11 +2,21 @@
 
 给 Windows 上 LARP 故事模式用的中文键盘修改器。先在面板底部选账户、填好余额，再切回游戏按 **小键盘 2**。面板记住设置，游戏保持焦点。开关开启、关闭和单次操作各有一种短音。
 
-## 下载安装
+## 下载和版本状态
+
+- **已发布的 0.1.0** 可以匿名下载。[直接下载 Windows x64 EXE](https://github.com/Yoshi-233/larp-trainer/releases/download/0.1.0/larp-trainer.exe) · [发布说明](https://github.com/Yoshi-233/larp-trainer/releases/tag/0.1.0)
+- **当前开发代码** 会自动检测已经启动的 `larp.exe`。即使没有安装任何插件，面板也能识别 Windows 官方包的 `1.2.4`、`1.2.5` 或 `1.2.6-rc.1`，其他构建显示“未收录”。打开多个实例时请选定目录。
+- **0.2.0 完整独立版尚未发布。** 版本识别只读取启动器文件。下表中已实现的游戏操作仍通过 Kerosene 执行，训练、饥饿和疲劳四个键位仍待实现。
+
+## 测试者怎样反馈
+
+请附上修改器版本、LARP 完整版本号、当前角色、按下的快捷键、面板提示，以及游戏里操作前后的实际数值。例如测试改钱时，记录原余额，将随身现金预设为 12,345，按小键盘 2，然后买一件价格已知的商品，记录扣款后的余额。版本识别成功、听到提示音和游戏内数值变化请分别记录。[提交测试结果](https://github.com/Yoshi-233/larp-trainer/issues)
+
+## 安装和使用 0.1.0
 
 1. 从 [0.1.0 Release](https://github.com/Yoshi-233/larp-trainer/releases/tag/0.1.0) 下载 `larp-trainer.exe`。支持 Windows 10/11 x64 和系统的 .NET Framework 4.8。
 2. 游戏端需要 **Kerosene 0.9.2-alpha** 的 LARP 包和其中配套的 ViceHook。已安装同版本可跳过。在 [Kerosene 官方发行页](https://github.com/ACDevkit/Kerosene/releases/tag/v0.9.2-alpha) 选 `Kerosene-0.9.2-alpha-larp.zip`，按包内 `INSTALL.txt` 将组件放进 LARP 根目录。预期布局如下。该版本对应游戏构建 **1.0.2.1**，标识为 `1794606036`。
-3. 启动 LARP，读档进入可自由活动的场景。双击本项目的 EXE，按「选择 LARP 目录」，选包含 `bin` 和 `mods` 的那一层。打开 Num Lock，切回游戏，用数字小键盘操作。修改器和游戏以相同的普通用户权限运行。
+3. 启动 LARP，读档进入可自由活动的场景。双击 0.1.0 的 EXE，按「选择 LARP 目录」，选包含 `bin` 和 `mods` 的那一层。打开 Num Lock，切回游戏，用数字小键盘操作。修改器和游戏以相同的普通用户权限运行。
 
 ```text
 Larp/
