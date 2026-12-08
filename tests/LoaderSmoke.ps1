@@ -17,7 +17,7 @@ try {
         $exe = Join-Path $bin.FullName 'larp.exe'
         $env:LOCALAPPDATA = Join-Path $dir 'user'
         $mods = Join-Path $env:LOCALAPPDATA 'larp/mods'
-        if (!$setup.Invoke($null, @($exe, $mods))) { throw 'Expected new installation from the trainer EXE.' }
+        if (!$setup.Invoke($null, [string[]]@($exe, $mods))) { throw 'Expected new installation from the trainer EXE.' }
         $zip = Join-Path $dir 'release.zip'
         $source = "https://github.com/larpcity/larp/releases/download/v$version/larp-v$version-windows-UPDATE.zip"
         Invoke-WebRequest -UseBasicParsing $source -OutFile $zip
