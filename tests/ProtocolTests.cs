@@ -102,7 +102,7 @@ class ProtocolTests {
                 }
                 return reply;
             };
-            Respond(l => Check(Actions.ClearHeat(l,"0x12 0x14").Contains("警方关注已清除，当前 0 星"),"Nonzero heat at zero stars was missed"),heat,true,5);
+            Respond(l => Check(Actions.ClearHeat(l,"0x12 0x14").Contains(Ui.Chinese ? "警方关注已清除，当前 0 星" : "Police attention cleared. Wanted level: 0 stars."),"Nonzero heat at zero stars was missed"),heat,true,5);
             Respond(l => Fails(() => Actions.ClearHeat(l,"0x12 0x14")),c => {
                 string reply = heat(c);
                 return c[1].StartsWith("native 0x15FA506FF1BA23FF") ?

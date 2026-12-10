@@ -60,8 +60,8 @@ namespace LarpTrainer {
                 if (matches.Count == 1) selected = matches[0];
                 else if (discover && candidates.Count == 1) selected = candidates[0];
                 if (selected != null) return selected;
-                if (candidates.Count > 1) throw new IOException("检测到多个 LARP 实例。请选择正在游玩的目录，同一目录仅保留一个实例。");
-                throw new IOException("等待 larp.exe。请正常启动游戏，面板会自动识别。");
+                if (candidates.Count > 1) throw new IOException(Ui.Text("检测到多个 LARP 实例。请选择正在游玩的目录，同一目录仅保留一个实例。"));
+                throw new IOException(Ui.Text("等待 larp.exe。请正常启动游戏，面板会自动识别。"));
             } finally {
                 foreach (var g in candidates) if (g != selected) g.Dispose();
             }

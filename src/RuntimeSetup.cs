@@ -40,26 +40,26 @@ namespace LarpTrainer {
             using (var file = File.OpenRead(path))
             using (var sha = SHA256.Create()) {
                 if (BitConverter.ToString(sha.ComputeHash(file)).Replace("-", "") != expected)
-                    throw new IOException("检测到不同版本的组件，请退出游戏并备份移走冲突文件后重试：" + path);
+                    throw new IOException(Ui.Text("检测到不同版本的组件，请退出游戏并备份移走冲突文件后重试：") + path);
             }
         }
         static void CheckExisting(string dir, bool manual) {
             foreach (var name in new[] { Hook, Plugin }) {
                 string path = Path.Combine(dir, name);
                 if (File.Exists(path)) VerifyBinary(path, name == Hook ? HookHash : PluginHash);
-                else if (manual) throw new IOException("已有手动安装缺少 " + name + "。请补全该安装或备份移走残留组件后重试：" + dir);
+                else if (manual) throw new IOException(Ui.Format("已有手动安装缺少 {0}。请补全该安装或备份移走残留组件后重试：{1}", name, dir));
             }
         }
         static List<string> Unpack(string stage) {
             var data = new List<string>();
             using (var stream = typeof(RuntimeSetup).Assembly.GetManifestResourceStream("LarpTrainer.Runtime.zip")) {
-                if (stream == null) throw new InvalidDataException("此 EXE 缺少运行组件，请重新下载。");
+                if (stream == null) throw new InvalidDataException(Ui.Text("此 EXE 缺少运行组件，请重新下载。"));
                 using (var zip = new ZipArchive(stream, ZipArchiveMode.Read)) {
                     foreach (var entry in zip.Entries) {
                         string name = entry.FullName;
                         if (name.IndexOfAny(new[] { '\\', ':' }) >= 0 || name.StartsWith("/") ||
                             Array.Exists(name.Split('/'), part => part.Length == 0 || part == "." || part == ".."))
-                            throw new InvalidDataException("组件路径无效：" + name);
+                            throw new InvalidDataException(Ui.Text("组件路径无效：") + name);
                         if (name != Hook && name != Plugin) {
                             if (!name.StartsWith("Kerosene/", StringComparison.Ordinal)) throw new InvalidDataException(name);
                             data.Add(name);
@@ -80,7 +80,7 @@ namespace LarpTrainer {
         // Protect existing mods, including configurations, and never follow directory junctions during a merge.
         static void CheckDirectory(string dir) {
             if (Directory.Exists(dir) && (File.GetAttributes(dir) & FileAttributes.ReparsePoint) != 0)
-                throw new IOException("该目录通过链接指向其他位置，请检查后手动准备组件：" + dir);
+                throw new IOException(Ui.Text("该目录通过链接指向其他位置，请检查后手动准备组件：") + dir);
         }
         internal static bool Prepare(string exe, string userMods) {
             string target = Resolve(exe, userMods);

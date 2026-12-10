@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 using System;
 using System.Diagnostics;
+using System.Collections.Generic;
 using System.Drawing;
 using System.IO;
 using System.Media;
@@ -36,18 +37,21 @@ namespace LarpTrainer {
 
     internal sealed class Panel : Form {
         readonly Button prepare;
-        bool preparing;
+        bool preparing, changingLanguage;
+        readonly List<Action> translateControls = new List<Action>();
+        readonly ComboBox language = Choice(new[] { "English", "简体中文" });
+        static readonly string[] Roles = { "杰森", "露西娅" };
         bool? hookLoaded;
         long nextModuleCheck;
         readonly string settingsFile;
         readonly TextBox folder = new TextBox { Dock = DockStyle.Fill, ReadOnly = true };
         readonly ComboBox account = Choice(Actions.Accounts), bond = Choice(Actions.Bonds),
-            role = Choice(new[] { "杰森", "露西娅" }), profile = Choice(Actions.Profiles);
+            role = Choice(Roles), profile = Choice(Actions.Profiles);
         readonly NumericUpDown amount = new NumericUpDown { Minimum = 1, Maximum = 20000, Value = 10000, ThousandsSeparator = true, Width = 125 };
         readonly NumericUpDown hunger = NeedInput(), fatigue = NeedInput();
         readonly Label status = new Label { AutoSize = true, MaximumSize = new Size(690, 0) };
         readonly Label detected = new Label { AutoSize = true, MaximumSize = new Size(690, 0) };
-        readonly Label switches = new Label { AutoSize = true };
+        readonly Label switches = new Label { AutoSize = true, MaximumSize = new Size(690, 0) };
         const int Master = 21;
         readonly Button[] actions = new Button[Master + 1];
         int pulseKey = -1;
@@ -75,7 +79,11 @@ namespace LarpTrainer {
             var row = new FlowLayoutPanel { AutoSize = true, Dock = DockStyle.Fill, WrapContents = true, Margin = new Padding(0, 2, 0, 2) };
             row.Controls.AddRange(controls); return row;
         }
-        static Label Caption(string s) { return new Label { Text = s, AutoSize = true, Margin = new Padding(2, 7, 5, 2) }; }
+        Label Caption(string text) {
+            var label = new Label { AutoSize = true, Margin = new Padding(2, 7, 5, 2) };
+            translateControls.Add(delegate { label.Text = Ui.Text(text); });
+            return label;
+        }
         static Button Button(string name, Action click) {
             var b = new Button { Text = name, AutoSize = true }; b.Click += delegate { click(); }; return b;
         }
@@ -84,8 +92,10 @@ namespace LarpTrainer {
                 Submit(key,true);
             });
             button.Name = "Action" + key;
-            button.AccessibleName = button.Text;
-            button.Tag = button.Text;
+            translateControls.Add(delegate {
+                button.AccessibleName = shortcut + "    " + Ui.Text(label);
+                button.Tag = button.AccessibleName;
+            });
             button.Dock = DockStyle.Fill;
             button.FlatStyle = FlatStyle.Flat;
             button.FlatAppearance.BorderColor = SystemColors.ControlDark;
@@ -106,9 +116,17 @@ namespace LarpTrainer {
             Controls.Add(page);
             var path = new TableLayoutPanel { ColumnCount = 3, AutoSize = true, Dock = DockStyle.Fill };
             path.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,100)); path.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize)); path.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
-            path.Controls.Add(folder); path.Controls.Add(Button("选择 LARP 目录", Browse));
-            prepare = Button("准备运行组件", PrepareRuntime);
+            var browse = Button("", Browse);
+            path.Controls.Add(folder); path.Controls.Add(browse);
+            prepare = Button("", PrepareRuntime);
+            translateControls.Add(delegate {
+                browse.Text = Ui.Text("选择 LARP 目录");
+                prepare.Text = Ui.Text("准备运行组件");
+            });
             path.Controls.Add(prepare);
+            language.Name = "Language";
+            language.AccessibleName = "Language / 语言";
+            page.Controls.Add(Row(Caption("Language / 语言"), language));
             page.Controls.Add(path);
             page.Controls.Add(detected);
             page.Controls.Add(Row(Caption("目标账户"), account, Caption("目标余额"), amount));
@@ -141,35 +159,67 @@ namespace LarpTrainer {
             page.Controls.Add(switches); page.Controls.Add(status);
             page.Controls.Add(Caption("游戏组件 Kerosene / ViceHook　·　角色机制参考 worldsmith by worldsmithh"));
             page.Controls.Add(Caption("Based on Save Garage by NotHGM (https://github.com/NotHGM/save-garage)"));
-            LoadSettings(); UpdateLimit(); Flags();
-            account.SelectedIndexChanged += delegate { UpdateLimit(); Save(); };
+            LoadSettings();
+            language.SelectedIndex = Ui.Chinese ? 1 : 0;
+            TranslatePanel();
+            UpdateLimit();
+            language.SelectedIndexChanged += delegate {
+                Ui.Chinese = language.SelectedIndex == 1;
+                TranslatePanel();
+                Save();
+                if (gamePid != 0) ShowDetection();
+                else detected.Text = Ui.Text("正在检测已启动的 LARP…");
+                nextCheck = 0;
+                status.Text = applyingTraining ? Ui.Text("正在核验最近的自动存档和训练组件，请等面板提示完成后再启动。")
+                    : preparing ? Ui.Text("正在校验并准备内置组件…") : Ui.Text("界面语言已切换。");
+            };
+            account.SelectedIndexChanged += delegate { if (!changingLanguage) { UpdateLimit(); Save(); } };
             amount.ValueChanged += delegate { Save(); };
             hunger.ValueChanged += delegate { Save(); }; fatigue.ValueChanged += delegate { Save(); };
             foreach (var box in new[] {bond,role,profile}) box.SelectedIndexChanged += delegate { Save(); };
-            detected.Text = "正在检测已启动的 LARP…";
-            status.Text = "第一次使用请点「准备运行组件」，再正常启动游戏。";
+            detected.Text = Ui.Text("正在检测已启动的 LARP…");
+            status.Text = Ui.Text("第一次使用请点「准备运行组件」，再正常启动游戏。");
             timer.Tick += delegate { TickKeys(); }; timer.Start();
             FormClosing += OnClose;
+        }
+        void TranslatePanel() {
+            changingLanguage = true;
+            try {
+                foreach (var update in translateControls) update();
+                TranslateChoices(account, Actions.Accounts);
+                TranslateChoices(bond, Actions.Bonds);
+                TranslateChoices(profile, Actions.Profiles);
+                TranslateChoices(role, Roles);
+                Flags();
+            } finally { changingLanguage = false; }
+        }
+        static void TranslateChoices(ComboBox box, string[] labels) {
+            int selected = box.SelectedIndex;
+            box.BeginUpdate();
+            try {
+                for (int i = 0; i < labels.Length; i++) box.Items[i] = Ui.Text(labels[i]);
+                box.SelectedIndex = selected;
+            } finally { box.EndUpdate(); }
         }
         void UpdateLimit() { amount.Maximum = account.SelectedIndex == 0 ? 20000 : 999999999; }
         async void PrepareRuntime() {
             if (preparing || busy || closing) return;
             preparing = true; prepare.Enabled = false;
-            status.Text = "正在校验并准备内置组件…";
+            status.Text = Ui.Text("正在校验并准备内置组件…");
             try {
                 string exe = detectedPath ?? RuntimeSetup.SelectedExe(folder.Text);
                 string userMods = RuntimeSetup.UserMods;
                 bool added = await Task.Run(() => RuntimeSetup.Prepare(exe, userMods));
                 nextCheck = nextModuleCheck = 0;
                 string path = RuntimeSetup.Resolve(exe, userMods);
-                status.Text = (added ? "已准备组件。" : "已找到配套组件。") +
-                    (gamePid == 0 ? "现在可以启动 LARP。" : "请查看上方的本次加载状态。") + " 位置：" + path;
-            } catch (Exception ex) { status.Text = "准备失败。" + ex.Message; }
+                status.Text = (added ? Ui.Text("已准备组件。") : Ui.Text("已找到配套组件。")) +
+                    (gamePid == 0 ? Ui.Text("现在可以启动 LARP。") : Ui.Text("请查看上方的本次加载状态。")) + Ui.Text(" 位置：") + path;
+            } catch (Exception ex) { status.Text = Ui.Text("准备失败。") + ex.Message; }
             finally { preparing = false; prepare.Enabled = true; }
         }
         void Browse() {
-            if (preparing || busy || god || ammo || floor || focusLock || staminaLock || hidden || training != null) { status.Text = "请先关闭已启用的功能和待执行训练，再切换目录。"; return; }
-            using (var pick = new FolderBrowserDialog { Description = "选择包含 bin 和 mods 的 LARP 根目录", SelectedPath = folder.Text }) {
+            if (preparing || busy || god || ammo || floor || focusLock || staminaLock || hidden || training != null) { status.Text = Ui.Text("请先关闭已启用的功能和待执行训练，再切换目录。"); return; }
+            using (var pick = new FolderBrowserDialog { Description = Ui.Text("选择包含 bin 和 mods 的 LARP 根目录"), SelectedPath = folder.Text }) {
                 if (pick.ShowDialog(this) != DialogResult.OK) return;
                 folder.Text = pick.SelectedPath; Save();
             }
@@ -179,6 +229,7 @@ namespace LarpTrainer {
             try {
                 var x = File.ReadAllLines(settingsFile);
                 if (x.Length < 6) return;
+                if (x.Length >= 9 && (x[8] == "en" || x[8] == "zh-CN")) Ui.Chinese = x[8] == "zh-CN";
                 folder.Text = x[0];
                 account.SelectedIndex = Index(x[1], account.Items.Count); UpdateLimit();
                 decimal n; if (decimal.TryParse(x[2], out n)) amount.Value = Math.Max(1, Math.Min(amount.Maximum, n));
@@ -188,16 +239,17 @@ namespace LarpTrainer {
         }
         static int Index(string x, int count) { int i; return int.TryParse(x, out i) && i >= 0 && i < count ? i : 0; }
         void Save() {
+            if (changingLanguage) return;
             try {
                 Directory.CreateDirectory(Path.GetDirectoryName(settingsFile));
                 var tmp = settingsFile + ".new";
-                File.WriteAllLines(tmp, new[] {folder.Text, account.SelectedIndex.ToString(), amount.Value.ToString("0"), bond.SelectedIndex.ToString(), role.SelectedIndex.ToString(), profile.SelectedIndex.ToString(), hunger.Value.ToString("0"), fatigue.Value.ToString("0")});
+                File.WriteAllLines(tmp, new[] {folder.Text, account.SelectedIndex.ToString(), amount.Value.ToString("0"), bond.SelectedIndex.ToString(), role.SelectedIndex.ToString(), profile.SelectedIndex.ToString(), hunger.Value.ToString("0"), fatigue.Value.ToString("0"), Ui.Code});
                 if (File.Exists(settingsFile)) File.Replace(tmp, settingsFile, null); else File.Move(tmp, settingsFile);
             } catch (IOException ex) { status.Text = ex.Message; } catch (UnauthorizedAccessException ex) { status.Text = ex.Message; }
         }
         void Flags() {
-            switches.Text = string.Format("快捷键 {0}    无敌 {1}    弹匣 {2}    补钱 {3}    无限专注 {4}    隐身 {5}    无限体力 {6}",
-                active ? "启用" : "暂停", god ? "开" : "关", ammo ? "开" : "关", floor ? "开" : "关", focusLock ? "开" : "关", hidden ? "开" : "关", staminaLock ? "开" : "关");
+            switches.Text = string.Format(Ui.Text("快捷键 {0}    无敌 {1}    弹匣 {2}    补钱 {3}    无限专注 {4}    隐身 {5}    无限体力 {6}"),
+                active ? Ui.Text("启用") : Ui.Text("暂停"), god ? Ui.Text("开") : Ui.Text("关"), ammo ? Ui.Text("开") : Ui.Text("关"), floor ? Ui.Text("开") : Ui.Text("关"), focusLock ? Ui.Text("开") : Ui.Text("关"), hidden ? Ui.Text("开") : Ui.Text("关"), staminaLock ? Ui.Text("开") : Ui.Text("关"));
             for (int key = 0; key < actions.Length; key++) {
                 var button = actions[key];
                 if (button == null) continue;
@@ -207,8 +259,8 @@ namespace LarpTrainer {
                 bool flash = key == pulseKey;
                 button.BackColor = on || flash || queued ? Color.FromArgb(22, 101, 69) : SystemColors.Control;
                 button.ForeColor = on || flash || queued ? Color.White : SystemColors.ControlText;
-                string suffix = key == Master ? (active ? "  ·  已启用" : "  ·  已暂停") :
-                    queued ? (applyingTraining ? "  ·  正在写档" : "  ·  等待退出游戏") : on ? "  ·  已开启" : flash ? "  ·  已执行" : "";
+                string suffix = key == Master ? (active ? Ui.Text("  ·  已启用") : Ui.Text("  ·  已暂停")) :
+                    queued ? (applyingTraining ? Ui.Text("  ·  正在写档") : Ui.Text("  ·  等待退出游戏")) : on ? Ui.Text("  ·  已开启") : flash ? Ui.Text("  ·  已执行") : "";
                 button.Text = (string)button.Tag + suffix;
                 button.AccessibleDescription = suffix.Trim(' ', '·');
             }
@@ -236,11 +288,11 @@ namespace LarpTrainer {
         }
         void ShowDetection() {
             string info;
-            if (!hasLab) info = "请点「准备运行组件」。首次准备完成后，保存进度并重启游戏。";
-            else if (hookLoaded == false) info = "已找到组件，当前游戏尚未加载 ViceHook。初次安装请保存进度并重启游戏。";
-            else if (hookLoaded == true) info = "本次游戏已加载 ViceHook，进入故事模式后按键检查游戏回执。";
-            else info = "已找到组件。进入故事模式后按键检查游戏回执。";
-            detected.Text = "LARP " + launcherVersion + "  ·  " + info;
+            if (!hasLab) info = Ui.Text("请点「准备运行组件」。首次准备完成后，保存进度并重启游戏。");
+            else if (hookLoaded == false) info = Ui.Text("已找到组件，当前游戏尚未加载 ViceHook。初次安装请保存进度并重启游戏。");
+            else if (hookLoaded == true) info = Ui.Text("本次游戏已加载 ViceHook，进入故事模式后按键检查游戏回执。");
+            else info = Ui.Text("已找到组件。进入故事模式后按键检查游戏回执。");
+            detected.Text = "LARP " + Ui.Text(launcherVersion) + "  ·  " + info;
         }
         void TickKeys() {
             uint fg = Game.ForegroundPid();
@@ -277,7 +329,7 @@ namespace LarpTrainer {
                 }
                 if (!busy && session != 0 && gamePid != session) Reset();
                 if (training != null && !applyingTraining && !busy && gamePid != 0 && gamePid != training.Session) {
-                    training = null; status.Text = "检测到新的游戏进程，已取消上次待执行的满级操作。"; Flags();
+                    training = null; status.Text = Ui.Text("检测到新的游戏进程，已取消上次待执行的满级操作。"); Flags();
                 }
                 if (training != null && !applyingTraining && !busy && gamePid == 0) { ApplyTraining(); return; }
             }
@@ -300,15 +352,15 @@ namespace LarpTrainer {
         }
         async void ApplyTraining() {
             applyingTraining = true;
-            status.Text = "正在核验最近的自动存档和训练组件，请等面板提示完成后再启动。";
+            status.Text = Ui.Text("正在核验最近的自动存档和训练组件，请等面板提示完成后再启动。");
             Flags();
             try { status.Text = await training.Apply(); pulseKey = 16; pulseUntil = clock.ElapsedMilliseconds + 1600; Chime.Play(2); }
-            catch (Exception ex) { status.Text = "满级处理失败。" + ex.Message; }
+            catch (Exception ex) { status.Text = Ui.Text("满级处理失败。") + ex.Message; }
             finally { training = null; applyingTraining = false; Flags(); }
         }
         async void Run(int key, bool fromButton = false) {
             if (busy || preparing || closing || applyingTraining) return;
-            if (!active) { status.Text = "请先恢复快捷键和自动补充。"; return; }
+            if (!active) { status.Text = Ui.Text("请先恢复快捷键和自动补充。"); return; }
             if (gamePid == 0 || !hasLab || hookLoaded == false) { status.Text = detected.Text; return; }
             busy = true; refreshing = key == 20;
             int acct = account.SelectedIndex, target = (int)amount.Value, b = bond.SelectedIndex, r = role.SelectedIndex, p = profile.SelectedIndex;
@@ -326,33 +378,33 @@ namespace LarpTrainer {
                         if (checkedSession != game.Id) lab.CheckVersion();
                         string actor = Actions.Actor(lab.Exchange());
                         switch (key) {
-                            case 0: newGod = !god; if (newGod || Actions.Exists(lab,godOwner)) Actions.God(lab,newGod,newGod ? actor : godOwner); if (newGod) godOwner = actor; sound = newGod ? 0 : 1; result = "无敌状态已读回。"; break;
-                            case 1: newAmmo = !ammo; if (newAmmo || Actions.Exists(lab,ammoOwner)) Actions.Ammo(lab,newAmmo,newAmmo ? actor : ammoOwner); if (newAmmo) ammoOwner = actor; sound = newAmmo ? 0 : 1; result = "无限弹匣指令已执行。"; break;
-                            case 2: Actions.Cash(lab,acct,target); result = Actions.Accounts[acct] + "余额已确认 " + target.ToString("N0"); break;
+                            case 0: newGod = !god; if (newGod || Actions.Exists(lab,godOwner)) Actions.God(lab,newGod,newGod ? actor : godOwner); if (newGod) godOwner = actor; sound = newGod ? 0 : 1; result = Ui.Text("无敌状态已读回。"); break;
+                            case 1: newAmmo = !ammo; if (newAmmo || Actions.Exists(lab,ammoOwner)) Actions.Ammo(lab,newAmmo,newAmmo ? actor : ammoOwner); if (newAmmo) ammoOwner = actor; sound = newAmmo ? 0 : 1; result = Ui.Text("无限弹匣指令已执行。"); break;
+                            case 2: Actions.Cash(lab,acct,target); result = Ui.Format("{0}余额已确认 {1}", Ui.Text(Actions.Accounts[acct]), target.ToString("N0")); break;
                             case 3:
                                 newFloor = !floor; if (newFloor) floorOwner = actor; if (newFloor && Actions.Balance(lab,acct) < target) Actions.Cash(lab,acct,target);
-                                sound = newFloor ? 0 : 1; result = newFloor ? "将余额补到 " + Actions.Accounts[acct] + " " + target.ToString("N0") : "自动补钱已关闭。"; break;
+                                sound = newFloor ? 0 : 1; result = newFloor ? Ui.Format("将余额补到 {0} {1}", Ui.Text(Actions.Accounts[acct]), target.ToString("N0")) : Ui.Text("自动补钱已关闭。"); break;
                             case 4: case 5: result = Actions.Workout(lab,key == 5); break;
                             case 6: case 7: result = Actions.SetNeed(lab, key == 7, need); break;
                             case 8: case 9:
-                                if (key == 9 && hidden) throw new IOException("请先关闭隐身，再调高警星。");
+                                if (key == 9 && hidden) throw new IOException(Ui.Text("请先关闭隐身，再调高警星。"));
                                 result = Actions.Stars(lab,actor,key == 9); break;
-                            case 11: Actions.Bond(lab,b); result = "好感度已确认 " + Actions.Bonds[b]; break;
-                            case 12: Actions.Profile(lab,r,p); result = (r == 0 ? "杰森" : "露西娅") + "的犯罪侧写已确认 " + Actions.Profiles[p]; break;
-                            case 13: result = "专注已补满，游戏读回 " + Actions.Focus(lab,actor).ToString("0.##") + "。"; break;
-                            case 14: newFocus = !focusLock; if (newFocus) Actions.Focus(lab,actor); sound = newFocus ? 0 : 1; result = newFocus ? "无限专注已开启，将持续补满当前角色的专注槽。" : "无限专注已关闭。"; break;
+                            case 11: Actions.Bond(lab,b); result = Ui.Format("好感度已确认 {0}", Ui.Text(Actions.Bonds[b])); break;
+                            case 12: Actions.Profile(lab,r,p); result = Ui.Format("{0}的犯罪侧写已确认 {1}", Ui.Text(r == 0 ? "杰森" : "露西娅"), Ui.Text(Actions.Profiles[p])); break;
+                            case 13: result = Ui.Format("专注已补满，游戏读回 {0}。", Actions.Focus(lab,actor).ToString("0.##")); break;
+                            case 14: newFocus = !focusLock; if (newFocus) Actions.Focus(lab,actor); sound = newFocus ? 0 : 1; result = newFocus ? Ui.Text("无限专注已开启，将持续补满当前角色的专注槽。") : Ui.Text("无限专注已关闭。"); break;
                             case 15:
                                 if (!hidden) {
                                     Actions.Stealth(lab,actor,true,true); hiddenOwner = actor;
                                 } else if (Actions.Exists(lab,hiddenOwner)) Actions.Stealth(lab,hiddenOwner,false);
                                 newHidden = !hidden; sound = newHidden ? 0 : 1;
-                                result = newHidden ? "路人和警方已收到忽略当前角色的指令。" : "已关闭忽略当前角色。"; break;
+                                result = newHidden ? Ui.Text("路人和警方已收到忽略当前角色的指令。") : Ui.Text("已关闭忽略当前角色。"); break;
                             case 16:
                                 if (training == null) {
                                     training = new FitnessSave(game,Actions.Protagonist(lab));
-                                    result = training.Name + "已排队。正常保存并退出游戏，保持面板打开。首次会下载 StorySave 约 36 MB。再按一次可取消。";
+                                    result = Ui.Format("{0}已排队。正常保存并退出游戏，保持面板打开。首次会下载 StorySave 约 34 MiB。再按一次可取消。", Ui.Text(training.Name));
                                     sound = 0;
-                                } else { training = null; result = "已取消训练满级。"; sound = 1; }
+                                } else { training = null; result = Ui.Text("已取消训练满级。"); sound = 1; }
                                 break;
                             case 17: result = Actions.ClearHeat(lab,actor); break;
                             case 18:
@@ -360,18 +412,18 @@ namespace LarpTrainer {
                                     staminaDrain = Actions.LockStamina(lab,actor); staminaOwner = actor;
                                 } else if (Actions.Exists(lab,staminaOwner)) Actions.UnlockStamina(lab,staminaOwner,staminaDrain);
                                 newStamina = !staminaLock; sound = newStamina ? 0 : 1;
-                                result = newStamina ? "体力已补满，游戏确认消耗倍率为零。" : "无限体力已关闭。"; break;
+                                result = newStamina ? Ui.Text("体力已补满，游戏确认消耗倍率为零。") : Ui.Text("无限体力已关闭。"); break;
                             case 20:
                                 if (focusLock) Actions.Focus(lab,actor);
                                 if (staminaLock && actor != staminaOwner) {
                                     if (Actions.Exists(lab,staminaOwner)) Actions.UnlockStamina(lab,staminaOwner,staminaDrain);
-                                    newStamina = false; result = "角色已切换，已关闭上一角色的无限体力。";
+                                    newStamina = false; result = Ui.Text("角色已切换，已关闭上一角色的无限体力。");
                                 } else if (staminaLock && !Actions.StaminaLocked(lab,actor)) staminaDrain = Actions.LockStamina(lab,actor);
                                 if (hidden && actor != hiddenOwner) {
                                     if (Actions.Exists(lab,hiddenOwner)) Actions.Stealth(lab,hiddenOwner,false);
-                                    newHidden = false; result = "已为上一个角色关闭隐身。";
+                                    newHidden = false; result = Ui.Text("已为上一个角色关闭隐身。");
                                 } else if (hidden) Actions.Stealth(lab,actor,true);
-                                if (floor && actor != floorOwner) throw new IOException("角色已切换，请为当前角色重新启用自动补钱。");
+                                if (floor && actor != floorOwner) throw new IOException(Ui.Text("角色已切换，请为当前角色重新启用自动补钱。"));
                                 if (floor && Actions.Balance(lab,floorAccount) < floorAmount) Actions.Cash(lab,floorAccount,floorAmount);
                                 break;
                         }
@@ -388,17 +440,17 @@ namespace LarpTrainer {
             } catch (LabOccupiedException ex) {
                 if (key != 20) status.Text = ex.Message;
             } catch (Exception ex) {
-                if (key == 20) { floor = focusLock = false; status.Text = "自动补充已暂停。" + ex.Message; }
+                if (key == 20) { floor = focusLock = false; status.Text = Ui.Text("自动补充已暂停。") + ex.Message; }
                 else status.Text = ex.Message;
             } finally { busy = refreshing = false; Flags(); nextRefresh = clock.ElapsedMilliseconds + (focusLock ? 450 : 3500); }
         }
         async void OnClose(object sender, FormClosingEventArgs e) {
-            if (applyingTraining) { e.Cancel = true; status.Text = "正在校验并提交自动存档，请稍候。"; return; }
-            if (preparing) { e.Cancel = true; status.Text = "正在准备运行组件，请稍候。"; return; }
+            if (applyingTraining) { e.Cancel = true; status.Text = Ui.Text("正在校验并提交自动存档，请稍候。"); return; }
+            if (preparing) { e.Cancel = true; status.Text = Ui.Text("正在准备运行组件，请稍候。"); return; }
             if (closing) { e.Cancel = true; return; }
-            if (busy) { e.Cancel = true; status.Text = "请等待本次游戏回执，再关闭窗口。"; return; }
+            if (busy) { e.Cancel = true; status.Text = Ui.Text("请等待本次游戏回执，再关闭窗口。"); return; }
             if (training != null) {
-                if (MessageBox.Show(this,"满级操作仍在等待游戏退出。取消此操作并关闭面板？","LARP Trainer",MessageBoxButtons.YesNo) != DialogResult.Yes) {
+                if (MessageBox.Show(this,Ui.Text("满级操作仍在等待游戏退出。取消此操作并关闭面板？"),"LARP Trainer",MessageBoxButtons.YesNo) != DialogResult.Yes) {
                     e.Cancel = true; return;
                 }
                 training = null;
@@ -419,7 +471,7 @@ namespace LarpTrainer {
                     }
                 }
             } catch (Exception ex) {
-                if (MessageBox.Show(this, "游戏未确认还原。退出后可重启游戏复位。\n" + ex.Message + "\n仍然退出？","LARP Trainer",MessageBoxButtons.YesNo) != DialogResult.Yes) {
+                if (MessageBox.Show(this, Ui.Text("游戏未确认还原。退出后可重启游戏复位。\n") + ex.Message + Ui.Text("\n仍然退出？"),"LARP Trainer",MessageBoxButtons.YesNo) != DialogResult.Yes) {
                     closing = false; timer.Start(); return;
                 }
             }

@@ -6,9 +6,9 @@ using System.Threading;
 using System.Windows.Forms;
 [assembly: AssemblyTitle("LARP Trainer")]
 [assembly: AssemblyProduct("larp-trainer")]
-[assembly: AssemblyVersion("0.2.0.0")]
-[assembly: AssemblyFileVersion("0.2.0.0")]
-[assembly: AssemblyInformationalVersion("0.2.0")]
+[assembly: AssemblyVersion("0.3.0.0")]
+[assembly: AssemblyFileVersion("0.3.0.0")]
+[assembly: AssemblyInformationalVersion("0.3.0")]
 namespace LarpTrainer {
     internal static class Program {
         [STAThread]
@@ -16,16 +16,41 @@ namespace LarpTrainer {
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
             if (args.Length == 1 && args[0] == "--smoke-test") {
-                using (var panel = new Panel(Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N"), "test.cfg"))) {
-                    panel.Show(); Application.DoEvents();
-                    foreach (int key in new[] {0,1,2,3,4,5,6,7,8,9,11,12,13,14,15,16,17,18,21}) {
-                        var controls = panel.Controls.Find("Action"+key,true);
-                        if (controls.Length != 1 || !(controls[0] is Button) || controls[0].AccessibleName != (string)controls[0].Tag) return 1;
+                string dir = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N"));
+                Directory.CreateDirectory(dir);
+                string settings = Path.Combine(dir, "panel.cfg");
+                try {
+                    // A 0.2.0 configuration with a bank balance above the wallet limit.
+                    var legacy = new[] { dir, "1", "123456", "2", "1", "3", "17", "68" };
+                    File.WriteAllLines(settings, legacy);
+                    using (var panel = new Panel(settings)) {
+                        panel.Show(); Application.DoEvents();
+                        var language = (ComboBox)panel.Controls.Find("Language", true)[0];
+                        var master = (Button)panel.Controls.Find("Action21", true)[0];
+                        language.SelectedIndex = 0;
+                        master.PerformClick();
+                        foreach (int index in new[] { 1, 0, 1 }) {
+                            language.SelectedIndex = index;
+                            foreach (int key in new[] {0,1,2,3,4,5,6,7,8,9,11,12,13,14,15,16,17,18,21}) {
+                                var controls = panel.Controls.Find("Action"+key,true);
+                                if (controls.Length != 1 || !(controls[0] is Button) || controls[0].AccessibleName != (string)controls[0].Tag) return 1;
+                            }
+                            if (!panel.Controls.Find("Action0", true)[0].Text.Contains(index == 0 ? "Invincibility" : "无敌")) return 1;
+                            if (!master.Text.Contains(index == 0 ? "Paused" : "已暂停")) return 1;
+                            var saved = File.ReadAllLines(settings);
+                            if (saved.Length != 9 || saved[8] != (index == 0 ? "en" : "zh-CN")) return 1;
+                            for (int i = 0; i < legacy.Length; i++) if (saved[i] != legacy[i]) return 1;
+                        }
+                        foreach (string name in new[] {"Runtime.zip","FitnessSave.ps1","fitness.cjs"})
+                            if (typeof(Program).Assembly.GetManifestResourceInfo("LarpTrainer."+name) == null) return 1;
+                        if (!panel.Visible || !panel.Text.Contains(Application.ProductVersion)) return 1;
                     }
-                    foreach (string name in new[] {"Runtime.zip","FitnessSave.ps1","fitness.cjs"})
-                        if (typeof(Program).Assembly.GetManifestResourceInfo("LarpTrainer."+name) == null) return 1;
-                    return panel.Visible && panel.Text.Contains(Application.ProductVersion) ? 0 : 1;
-                }
+                    Ui.Chinese = false;
+                    using (var reopened = new Panel(settings)) {
+                        if (((ComboBox)reopened.Controls.Find("Language",true)[0]).SelectedIndex != 1) return 1;
+                        return reopened.Controls.Find("Action0",true)[0].Text.Contains("无敌") ? 0 : 1;
+                    }
+                } finally { Directory.Delete(dir,true); }
             }
             bool owner;
             using (var singleton = new Mutex(true, @"Local\Yoshi233.LarpTrainer", out owner)) {
