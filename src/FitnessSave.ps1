@@ -3,6 +3,7 @@ param(
     [Parameter(Mandatory=$true)][string]$GameRoot,
     [Parameter(Mandatory=$true)][string]$DataRoot,
     [Parameter(Mandatory=$true)][ValidateSet('jason','lucia')][string]$Character,
+    [ValidateSet('training','all','cards','magazines','watches')][string]$Mode = 'training',
     [ValidateSet('en','zh-CN')][string]$Language = 'zh-CN'
 )
 $ErrorActionPreference = 'Stop'
@@ -19,7 +20,7 @@ function Localized([string]$english, [string]$chinese) {
     return $english
 }
 function Assert-GameClosed {
-    if (Get-Process -Name larp -ErrorAction SilentlyContinue) { throw (Localized 'Exit LARP and wait for training to finish before starting it again.' '请退出 LARP，等训练处理完毕后再启动。') }
+    if (Get-Process -Name larp -ErrorAction SilentlyContinue) { throw (Localized 'Exit LARP and wait for the save update to finish before starting it again.' '请退出 LARP，等存档处理完毕后再启动。') }
 }
 function Latest([string]$slot) {
     $dirs = @(Get-ChildItem -LiteralPath $slot -Directory | Where-Object {$_.Name -match '^v[0-9]+$'} |
@@ -96,16 +97,34 @@ try {
     $trained = Join-Path $scratch 'trained.jsav'
     $export = Checked-Cli @('export','--input',$snap,'--image',$image,'--format','jsav','--out',$source)
     if ($export.integrityTrailer -ne 'passed') { throw (Localized 'The original autosave failed its integrity check.' '原自动存档未通过完整性检查。') }
-    $result = (& (Join-Path $editor 'runtime\node.exe') (Join-Path $PSScriptRoot 'fitness.cjs') $editor $Character $source $trained | Out-String)
-    if ($LASTEXITCODE -ne 0) { throw (Localized 'Could not verify the training fields. The save was not written.' '无法确认角色训练字段，保存已取消。') }
-    $values = $result | ConvertFrom-Json
-    $label = if ($Character -eq 'jason') { Localized 'Jason' '杰森' } else { Localized 'Lucia' '露西娅' }
-    if ($values.edits -eq 0) { Write-Output (Localized "$label is already at maximum strength ($($values.maxStrength)) and cardio (4)." "$label 已满级，力量 $($values.maxStrength)，有氧 4。"); exit 0 }
     $header = Join-Path $scratch 'header.bin'
     $stream = [IO.File]::OpenRead((Join-Path (Join-Path $snap $rev.Name) '0'))
     try { $reader = New-Object IO.BinaryReader($stream); $bytes = $reader.ReadBytes(368) } finally { $stream.Dispose() }
     if ($bytes.Length -ne 368) { throw (Localized 'The save header is incomplete.' '存档头不完整。') }
     [IO.File]::WriteAllBytes($header,$bytes)
+    if ($Mode -eq 'training') {
+        $result = (& (Join-Path $editor 'runtime\node.exe') (Join-Path $PSScriptRoot 'fitness.cjs') $editor $Character $source $trained | Out-String)
+        if ($LASTEXITCODE -ne 0) { throw (Localized 'Could not verify the training fields. The save was not written.' '无法确认角色训练字段，保存已取消。') }
+        $values = $result | ConvertFrom-Json
+        $label = if ($Character -eq 'jason') { Localized 'Jason' '杰森' } else { Localized 'Lucia' '露西娅' }
+        if ($values.edits -eq 0) { Write-Output (Localized "$label is already at maximum strength ($($values.maxStrength)) and cardio (4)." "$label 已满级，力量 $($values.maxStrength)，有氧 4。"); exit 0 }
+    } else {
+        $python = Join-Path $scratch 'python'
+        [IO.Compression.ZipFile]::ExtractToDirectory((Join-Path $PSScriptRoot 'python.zip'),$python)
+        [IO.Compression.ZipFile]::ExtractToDirectory((Join-Path $PSScriptRoot 'garage.zip'),(Join-Path $scratch 'garage'))
+        Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'story_collectibles.py') -Destination $scratch
+        $result = (& (Join-Path $python 'python.exe') -I (Join-Path $scratch 'story_collectibles.py') $source $trained $header $Mode $Character | Out-String)
+        if ($LASTEXITCODE -ne 0) {
+            $reason = ($result | ConvertFrom-Json).error
+            if ($reason -eq 'item_limit') { throw (Localized 'The selected character has insufficient inventory space. Choose another character or collection group.' '所选角色的背包空间不足，请换一位主角或改选其他收集类别。') }
+            throw ((Localized 'Could not verify collectible or inventory data. ' '无法确认收集品或背包数据。') + $reason)
+        }
+        $values = $result | ConvertFrom-Json
+        if ($values.edits -eq 0) {
+            Write-Output (Localized "No eligible collectibles to add. Watches gated by hideout progress: $($values.heldBack)." "当前可登记的收集品已经齐全。仍受据点进度限制的名表有 $($values.heldBack) 款。")
+            exit 0
+        }
+    }
     $provider = Join-Path $scratch 'provider'
     $null = [IO.Directory]::CreateDirectory($provider)
     $built = Checked-Cli @('progress','--input',$snap,'--image',$image,'--donor',$trained,'--donor-header',$header,'--format','victory','--out',$provider)
@@ -120,6 +139,15 @@ try {
     $publish = Join-Path $slot.FullName ('.lt-' + [Guid]::NewGuid().ToString('N'))
     Copy-Item -LiteralPath $candidate -Destination $publish -Recurse
     if (((Fingerprint $publish) -join ',') -ne $expected) { throw (Localized 'The save on the destination volume failed verification.' '目标卷的存档校验失败。') }
+    if ($Mode -ne 'training') {
+        $backupRoot = Join-Path (Join-Path $DataRoot 'LarpTrainer-backups') $slot.Name
+        $backup = Join-Path $backupRoot ([DateTime]::UtcNow.ToString('yyyyMMdd-HHmmss') + '-' + [Guid]::NewGuid().ToString('N'))
+        $null = [IO.Directory]::CreateDirectory($backup)
+        Copy-Item -LiteralPath (Join-Path $snap $rev.Name) -Destination $backup -Recurse
+        if (((Fingerprint (Join-Path $backup $rev.Name)) -join ',') -ne $before) {
+            throw (Localized 'Backup verification failed.' '原存档备份校验失败。')
+        }
+    }
     Assert-GameClosed
     if ((Latest $slot.FullName).Name -ne $rev.Name -or ((Fingerprint $rev.FullName) -join ',') -ne $before) { throw (Localized 'The latest save changed. The update was not committed.' '最新存档已经变化，未提交。') }
     $next = Join-Path $slot.FullName ('v' + ([long]$rev.Name.Substring(1) + 1))
@@ -129,6 +157,10 @@ try {
     if (!(Get-Process -Name larp -ErrorAction SilentlyContinue) -and ((Fingerprint $next) -join ',') -eq $expected -and
         ((Fingerprint $rev.FullName) -join ',') -eq $before) {
         try { [IO.Directory]::Delete($rev.FullName,$true) } catch [IO.IOException] { }
+    }
+    if ($Mode -ne 'training') {
+        Write-Output (Localized "Added $($values.cards) card records, $($values.items) pocket items, $($values.magazines) publications and $($values.watches) watch styles. Watches gated by hideout progress: $($values.heldBack). Choose Continue on next launch. Backup: $backup" "新增卡片图鉴 $($values.cards) 张、背包卡片 $($values.items) 张、刊物 $($values.magazines) 本、名表款式 $($values.watches) 款。据点进度暂未开放 $($values.heldBack) 款名表。重新启动后选择继续。备份位置 $backup")
+        exit 0
     }
     Write-Output (Localized "Autosave verified for ${label}. Strength: $($values.strength) → $($values.maxStrength). Cardio: $($values.cardio) → 4. Start LARP and choose Continue." "$label 的最新自动存档已核验。力量 $($values.strength) → $($values.maxStrength)，有氧 $($values.cardio) → 4。启动 LARP 后选继续。")
 } catch {

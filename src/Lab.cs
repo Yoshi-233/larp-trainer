@@ -93,6 +93,50 @@ namespace LarpTrainer {
     }
 
     internal static class Actions {
+        internal const string WaypointActive = "0x3954A11BDFD4E440", WaypointCoords = "0x3C0878C4D64CF2F8";
+        internal static string Coordinates(string input) {
+            string[] fields = Regex.Split((input ?? "").Trim(), @"[\s,]+");
+            if (fields.Length < 2 || fields.Length > 3)
+                throw new IOException(Ui.Text("请输入 X Y 或 X Y Z，使用小数点。"));
+            for (int i = 0; i < fields.Length; i++) {
+                float n;
+                if (!float.TryParse(fields[i], NumberStyles.Float, CultureInfo.InvariantCulture, out n)
+                    || float.IsNaN(n) || float.IsInfinity(n) || Math.Abs(n) > 100000)
+                    throw new IOException(Ui.Text("请输入 X Y 或 X Y Z，使用小数点。"));
+                fields[i] = n.ToString("R", CultureInfo.InvariantCulture);
+            }
+            return string.Join(" ", fields);
+        }
+        internal static string Position(Lab lab) {
+            var found = Regex.Match(lab.Exchange("where"), @"^at ([+-]?[0-9.]+ [+-]?[0-9.]+ [+-]?[0-9.]+) heading ", RegexOptions.Multiline);
+            if (!found.Success) throw new IOException(Ui.Text("未读到当前位置。"));
+            return Coordinates(found.Groups[1].Value);
+        }
+        internal static string Waypoint(Lab lab) {
+            if (Value(lab.Exchange(N(WaypointActive)), WaypointActive) != 1)
+                throw new IOException(Ui.Text("请先在游戏地图上设置导航点。"));
+            string report = lab.Exchange(N(WaypointCoords), N(WaypointActive));
+            if (Value(report, WaypointActive) != 1) throw new IOException(Ui.Text("请先在游戏地图上设置导航点。"));
+            // Kerosene's Vector3 has four consecutive float lanes. The first VM cell contains X and Y.
+            byte[] xy = BitConverter.GetBytes(Value(report, WaypointCoords));
+            return Coordinates(string.Format(CultureInfo.InvariantCulture, "{0:R} {1:R}",
+                BitConverter.ToSingle(xy, 0), BitConverter.ToSingle(xy, 4)));
+        }
+        internal static string Teleport(Lab lab, string input) {
+            string target = Coordinates(input);
+            string report = lab.Exchange("tpg " + target, "where");
+            if (Regex.IsMatch(report, @"^tpg NO GROUND,", RegexOptions.Multiline))
+                throw new IOException(Ui.Text("目的地地面未加载，请选择其他落点。"));
+            var landed = Regex.Match(report, @"^tpg landed,[^\n]*\n(?:> where\n)?at ([+-]?[0-9.]+ [+-]?[0-9.]+ [+-]?[0-9.]+) heading ", RegexOptions.Multiline);
+            if (!landed.Success) throw new IOException(Ui.Text("游戏未确认落点，请查看角色位置。"));
+            string position = Coordinates(landed.Groups[1].Value);
+            string[] actual = position.Split(' '), requested = target.Split(' ');
+            for (int i = 0; i < requested.Length; i++) {
+                if (Math.Abs(float.Parse(actual[i], CultureInfo.InvariantCulture) - float.Parse(requested[i], CultureInfo.InvariantCulture)) > 3)
+                    throw new IOException(Ui.Text("游戏未确认落点，请查看角色位置。"));
+            }
+            return Ui.Format("已瞬移，游戏读回坐标 {0}。", position);
+        }
         internal const string WantedGet = "0xF6740262543ACD06", WantedMax = "0x1D4867B52FB3052E",
             DamageGet = "0x0D0FFA028A20618C", BondGet = "0x079CC8ACD422F8FD", ProfileGet = "0x6FD083FFCF8D1155",
             ProfileCondition = "0x8E7E5529D775CC9F", FocusGet = "0xCB46515410D66217";

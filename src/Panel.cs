@@ -52,8 +52,13 @@ namespace LarpTrainer {
         readonly Label status = new Label { AutoSize = true, MaximumSize = new Size(690, 0) };
         readonly Label detected = new Label { AutoSize = true, MaximumSize = new Size(690, 0) };
         readonly Label switches = new Label { AutoSize = true, MaximumSize = new Size(690, 0) };
-        const int Master = 21;
-        readonly Button[] actions = new Button[Master + 1];
+        const int Master = 21, Waypoint = 22, ToCoordinates = 23, Mark = 24, Recall = 25, Collect = 26;
+        readonly TextBox coordinates = new TextBox { Width = 215 };
+        static readonly string[] Collections = { "全部支持的收集类别", "收藏卡（含背包）", "已识别的刊物", "可登记的名表款式" };
+        readonly ComboBox collection = Choice(Collections);
+        static readonly string[] CollectionModes = { "all", "cards", "magazines", "watches" };
+        string bookmark;
+        readonly Button[] actions = new Button[Collect + 1];
         int pulseKey = -1;
         long pulseUntil;
         readonly System.Windows.Forms.Timer timer = new System.Windows.Forms.Timer { Interval = 25 };
@@ -132,6 +137,7 @@ namespace LarpTrainer {
             page.Controls.Add(Row(Caption("目标账户"), account, Caption("目标余额"), amount));
             page.Controls.Add(Row(Caption("好感度"), bond, Caption("犯罪侧写"), role, profile));
             page.Controls.Add(Row(Caption("饥饿目标"), hunger, Caption("疲劳目标"), fatigue));
+            page.Controls.Add(Row(Caption("瞬移坐标 X Y [Z]"), coordinates, Caption("批量收集"), collection));
             page.Controls.Add(Caption("直接点按钮，或在游戏中打开 Num Lock 后按对应快捷键。"));
             var grid = new TableLayoutPanel { ColumnCount = 2, AutoSize = true, Dock = DockStyle.Top, GrowStyle = TableLayoutPanelGrowStyle.AddRows };
             grid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
@@ -154,10 +160,16 @@ namespace LarpTrainer {
             AddAction(grid, 16, "Alt + Num 6", "力量和有氧满级（下次读档）");
             AddAction(grid, 17, "Alt + Num 7", "消除警方关注");
             AddAction(grid, 18, "Alt + Num 8", "无限体力");
+            AddAction(grid, Waypoint, "Ctrl + Num 1", "瞬移到地图导航点");
+            AddAction(grid, ToCoordinates, "Ctrl + Num 2", "瞬移到输入坐标");
+            AddAction(grid, Mark, "Ctrl + Num 3", "记录当前位置");
+            AddAction(grid, Recall, "Ctrl + Num 4", "返回记录点");
+            AddAction(grid, Collect, "Ctrl + Num 5", "登记所选收集品（下次读档）");
             AddAction(grid, Master, "Ctrl + Alt + Home", "快捷键和自动补充");
             page.Controls.Add(grid);
             page.Controls.Add(switches); page.Controls.Add(status);
             page.Controls.Add(Caption("游戏组件 Kerosene / ViceHook　·　角色机制参考 worldsmith by worldsmithh"));
+            page.Controls.Add(Caption("收集模块改编自 Save Garage，是非官方版本。"));
             page.Controls.Add(Caption("Based on Save Garage by NotHGM (https://github.com/NotHGM/save-garage)"));
             LoadSettings();
             language.SelectedIndex = Ui.Chinese ? 1 : 0;
@@ -170,7 +182,7 @@ namespace LarpTrainer {
                 if (gamePid != 0) ShowDetection();
                 else detected.Text = Ui.Text("正在检测已启动的 LARP…");
                 nextCheck = 0;
-                status.Text = applyingTraining ? Ui.Text("正在核验最近的自动存档和训练组件，请等面板提示完成后再启动。")
+                status.Text = applyingTraining ? Ui.Text("正在核验自动存档，请等面板提示完成后再启动。")
                     : preparing ? Ui.Text("正在校验并准备内置组件…") : Ui.Text("界面语言已切换。");
             };
             account.SelectedIndexChanged += delegate { if (!changingLanguage) { UpdateLimit(); Save(); } };
@@ -187,6 +199,7 @@ namespace LarpTrainer {
             try {
                 foreach (var update in translateControls) update();
                 TranslateChoices(account, Actions.Accounts);
+                TranslateChoices(collection, Collections);
                 TranslateChoices(bond, Actions.Bonds);
                 TranslateChoices(profile, Actions.Profiles);
                 TranslateChoices(role, Roles);
@@ -218,7 +231,7 @@ namespace LarpTrainer {
             finally { preparing = false; prepare.Enabled = true; }
         }
         void Browse() {
-            if (preparing || busy || god || ammo || floor || focusLock || staminaLock || hidden || training != null) { status.Text = Ui.Text("请先关闭已启用的功能和待执行训练，再切换目录。"); return; }
+            if (preparing || busy || god || ammo || floor || focusLock || staminaLock || hidden || training != null) { status.Text = Ui.Text("请先关闭已启用的功能并取消待执行的存档操作，再切换目录。"); return; }
             using (var pick = new FolderBrowserDialog { Description = Ui.Text("选择包含 bin 和 mods 的 LARP 根目录"), SelectedPath = folder.Text }) {
                 if (pick.ShowDialog(this) != DialogResult.OK) return;
                 folder.Text = pick.SelectedPath; Save();
@@ -255,7 +268,7 @@ namespace LarpTrainer {
                 if (button == null) continue;
                 bool on = (key == 0 && god) || (key == 1 && ammo) || (key == 3 && floor)
                     || (key == 14 && focusLock) || (key == 15 && hidden) || (key == 18 && staminaLock) || (key == Master && active);
-                bool queued = key == 16 && training != null;
+                bool queued = training != null && key == (training.IsCollection ? Collect : 16);
                 bool flash = key == pulseKey;
                 button.BackColor = on || flash || queued ? Color.FromArgb(22, 101, 69) : SystemColors.Control;
                 button.ForeColor = on || flash || queued ? Color.White : SystemColors.ControlText;
@@ -269,7 +282,7 @@ namespace LarpTrainer {
             if (busy || preparing || closing) return;
             active = !active; pulseKey = -1; Flags(); Chime.Play(active ? 0 : 1);
         }
-        void Reset() { checkedSession = 0; session = 0; pendingKey = pulseKey = -1; god = ammo = floor = focusLock = staminaLock = hidden = false; Flags(); }
+        void Reset() { bookmark = null; checkedSession = 0; session = 0; pendingKey = pulseKey = -1; god = ammo = floor = focusLock = staminaLock = hidden = false; Flags(); }
         void Submit(int key, bool fromButton) {
             if (refreshing) { pendingKey = key; pendingPid = gamePid; pendingButton = fromButton; return; }
             if (key == Master) ToggleMaster(); else Run(key,fromButton);
@@ -329,7 +342,7 @@ namespace LarpTrainer {
                 }
                 if (!busy && session != 0 && gamePid != session) Reset();
                 if (training != null && !applyingTraining && !busy && gamePid != 0 && gamePid != training.Session) {
-                    training = null; status.Text = Ui.Text("检测到新的游戏进程，已取消上次待执行的满级操作。"); Flags();
+                    training = null; status.Text = Ui.Text("检测到新的游戏进程，已取消上次待执行的存档操作。"); Flags();
                 }
                 if (training != null && !applyingTraining && !busy && gamePid == 0) { ApplyTraining(); return; }
             }
@@ -345,17 +358,18 @@ namespace LarpTrainer {
             }
             if (toggleMaster) { Submit(Master,false); return; }
             if (!active) return;
-            if (press >= 0 && !shift && !ctrl) {
-                int key = alt ? 10 + press : press;
+            if (press >= 0 && !shift && !(ctrl && alt)) {
+                if (ctrl && (press < 1 || press > 5)) return;
+                int key = ctrl ? Master + press : alt ? 10 + press : press;
                 if (actions[key] != null) Submit(key,false);
             } else if (maintenanceDue) Run(20);
         }
         async void ApplyTraining() {
             applyingTraining = true;
-            status.Text = Ui.Text("正在核验最近的自动存档和训练组件，请等面板提示完成后再启动。");
+            status.Text = Ui.Text("正在核验自动存档，请等面板提示完成后再启动。");
             Flags();
-            try { status.Text = await training.Apply(); pulseKey = 16; pulseUntil = clock.ElapsedMilliseconds + 1600; Chime.Play(2); }
-            catch (Exception ex) { status.Text = Ui.Text("满级处理失败。") + ex.Message; }
+            try { status.Text = await training.Apply(); pulseKey = training.IsCollection ? Collect : 16; pulseUntil = clock.ElapsedMilliseconds + 1600; Chime.Play(2); }
+            catch (Exception ex) { status.Text = Ui.Text("存档处理失败。") + ex.Message; }
             finally { training = null; applyingTraining = false; Flags(); }
         }
         async void Run(int key, bool fromButton = false) {
@@ -364,13 +378,15 @@ namespace LarpTrainer {
             if (gamePid == 0 || !hasLab || hookLoaded == false) { status.Text = detected.Text; return; }
             busy = true; refreshing = key == 20;
             int acct = account.SelectedIndex, target = (int)amount.Value, b = bond.SelectedIndex, r = role.SelectedIndex, p = profile.SelectedIndex;
+            string destination = coordinates.Text;
+            int selection = collection.SelectedIndex;
             int need = (int)(key == 7 ? fatigue.Value : hunger.Value);
             try {
                 using (var game = Game.Find(folder.Text, false, (int)gamePid)) {
                     if (key != 20 && !fromButton && Game.ForegroundPid() != (uint)game.Id) return;
                     if (session != game.Id) Reset();
                     session = game.Id;
-                    var lab = new Lab(game.Mods, game.Running);
+                    var lab = new Lab(game.Mods, game.Running, key == Waypoint || key == ToCoordinates || key == Recall ? 22000 : 6500);
                     int sound = 2; string result = "";
                     bool newGod = god, newAmmo = ammo, newFloor = floor, newFocus = focusLock, newHidden = hidden, newStamina = staminaLock;
                     await Task.Run(delegate {
@@ -399,12 +415,20 @@ namespace LarpTrainer {
                                 } else if (Actions.Exists(lab,hiddenOwner)) Actions.Stealth(lab,hiddenOwner,false);
                                 newHidden = !hidden; sound = newHidden ? 0 : 1;
                                 result = newHidden ? Ui.Text("路人和警方已收到忽略当前角色的指令。") : Ui.Text("已关闭忽略当前角色。"); break;
-                            case 16:
+                            case Waypoint: result = Actions.Teleport(lab, Actions.Waypoint(lab)); break;
+                            case ToCoordinates: result = Actions.Teleport(lab, destination); break;
+                            case Mark: bookmark = Actions.Position(lab); result = Ui.Format("已记录本次游戏的位置 {0}。", bookmark); break;
+                            case Recall:
+                                if (bookmark == null) throw new IOException(Ui.Text("请先记录当前位置。"));
+                                result = Actions.Teleport(lab, bookmark); break;
+                            case 16: case Collect:
+                                if (training != null && training.IsCollection != (key == Collect))
+                                    throw new IOException(Ui.Text("请先取消已排队的存档操作。"));
                                 if (training == null) {
-                                    training = new FitnessSave(game,Actions.Protagonist(lab));
-                                    result = Ui.Format("{0}已排队。正常保存并退出游戏，保持面板打开。首次会下载 StorySave 约 34 MiB。再按一次可取消。", Ui.Text(training.Name));
+                                    training = new FitnessSave(game,Actions.Protagonist(lab), key == Collect ? CollectionModes[selection] : "training");
+                                    result = Ui.Format("{0}已排队。正常保存并退出游戏，保持面板打开。首次会下载 StorySave 约 34 MiB。再按一次可取消。", key == Collect ? Ui.Text(Collections[selection]) + " / " + Ui.Text(training.Name) : Ui.Text(training.Name));
                                     sound = 0;
-                                } else { training = null; result = Ui.Text("已取消训练满级。"); sound = 1; }
+                                } else { training = null; result = Ui.Text("已取消存档操作。"); sound = 1; }
                                 break;
                             case 17: result = Actions.ClearHeat(lab,actor); break;
                             case 18:
@@ -450,7 +474,7 @@ namespace LarpTrainer {
             if (closing) { e.Cancel = true; return; }
             if (busy) { e.Cancel = true; status.Text = Ui.Text("请等待本次游戏回执，再关闭窗口。"); return; }
             if (training != null) {
-                if (MessageBox.Show(this,Ui.Text("满级操作仍在等待游戏退出。取消此操作并关闭面板？"),"LARP Trainer",MessageBoxButtons.YesNo) != DialogResult.Yes) {
+                if (MessageBox.Show(this,Ui.Text("存档操作仍在等待游戏退出。取消此操作并关闭面板？"),"LARP Trainer",MessageBoxButtons.YesNo) != DialogResult.Yes) {
                     e.Cancel = true; return;
                 }
                 training = null;

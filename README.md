@@ -56,6 +56,26 @@ Select the character in game, then press **Alt + Num 6**. Save normally and exit
 
 Wait for the panel to show the verified levels, then start LARP and choose **Continue**. Jason’s strength cap is 4, Lucia’s is 5, and both cardio caps are 4. The operation uses the latest story autosave. It checks the new revision before publishing it and preserves manual saves, the other protagonist and body weight. If you use a custom `LARP_DATA_DIR`, start the trainer with the same setting. The in-game workout counter has been tested. Daily progress on the phone’s fitness page still needs verification.
 
+## Teleport and collectible groups (0.4.0 preview)
+
+| Shortcut | Action |
+| --- | --- |
+| Ctrl + Num 1 | Set a waypoint on the map, close the map, then press to land at ground level. |
+| Ctrl + Num 2 | Enter `X Y` for a ground landing or `X Y Z` for an exact position. Use decimal points and spaces. |
+| Ctrl + Num 3 | Bookmark your current position for this game session. |
+| Ctrl + Num 4 | Return to the bookmark. When driving, Kerosene moves your current vehicle. |
+| Ctrl + Num 5 | Queue the selected collectible group for the next load. Press again to cancel. |
+
+For collectibles, switch to the character who should receive missing cards. Choose one group or **All supported groups**, press **Ctrl + Num 5**, save normally and exit LARP with the panel open. Wait for the panel to report the changes, then choose **Continue**. The trainer includes the editor and its Python runtime. Its first autosave operation downloads the same verified StorySave package used for fitness.
+
+- **Cards** registers up to 480 cards and gives the selected protagonist one copy of each eligible missing pocket item. Cards already held by either character and cards recorded as sold are respected. In-game set turn-ins and trophies have their own triggers.
+- **Publications** registers 11 identified magazine issues and one additional book/comic entry. The in-game category also includes other publications.
+- **Watches** registers up to 34 discovered styles. Eight hideout watches follow the individual hideout rewards. Wardrobe items are separate.
+
+Before committing an edit the trainer reopens the new save and verifies a backup of the original revision under `<LARP data>\LarpTrainer-backups`. The panel prints the exact backup directory. To restore it, exit LARP and the trainer, move the matching active autosave slot to a safe location, recreate that slot with the same name and copy the backup's entire `vN` subdirectory into it. Manual save slots are separate. The new features have automated coverage with simulated game replies and synthetic save data. In-game results on a player's save still need verification.
+
+The collectibles integration is an unofficial modification of Save Garage. It uses the v1.56.0 collection rules. [Collection logic and upstream sources](https://github.com/NotHGM/save-garage/blob/v1.56.0/engine/collectibles2.py)
+
 ## Setup and troubleshooting
 
 - Components normally go in `%LOCALAPPDATA%\larp\mods`. A matching manual installation can also be used. The trainer stores the language, folder and presets in `%LOCALAPPDATA%\LarpTrainer\panel.cfg`.
@@ -66,7 +86,7 @@ Wait for the panel to show the verified levels, then start LARP and choose **Con
 
 ## Building on Windows
 
-Run these commands in Windows PowerShell. The script uses the 64-bit .NET Framework C# compiler and verifies the pinned runtime package before bundling it.
+Run these commands in Windows PowerShell. The build uses Git for Windows and the 64-bit .NET Framework C# compiler. It pins the Save Garage source revision and verifies the Kerosene and embedded Python downloads before packaging.
 
 ```powershell
 git clone https://github.com/Yoshi-233/larp-trainer.git

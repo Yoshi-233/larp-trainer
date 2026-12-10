@@ -47,6 +47,26 @@ class ProtocolTests {
             lab.CheckVersion();
             File.AppendAllText(log, "[Kerosene] v0.9.2-alpha ready (game 99, ViceHook 000302, larp): test\n");
             Fails(lab.CheckVersion);
+            Check(Actions.Coordinates("-1.25, 3.0 0") == "-1.25 3 0","Coordinate normalization");
+            foreach (string bad in new[] {"12", "1 2 3 4", "NaN 2", "0 Infinity", "1 2\\ntpg 2 2"})
+                Fails(() => Actions.Coordinates(bad));
+            Respond(l => Check(Actions.Position(l) == "-5 3.2 4", "Bookmark"), c => {
+                Check(c[1] == "where", "Read current mover position");
+                return Line("at -5.0 3.2 4.0 heading 2.1");
+            });
+            Respond(l => Fails(() => Actions.Waypoint(l)), c => Returned(Actions.WaypointActive, 0));
+            Respond(l => Check(Actions.Waypoint(l) == "-12.5 42", "Waypoint XY lanes"), c =>
+                c[1] == Actions.N(Actions.WaypointActive) ? Returned(Actions.WaypointActive, 1) :
+                Returned(Actions.WaypointCoords,0x42280000C1480000ul) + Returned(Actions.WaypointActive, 1), true, 2);
+            foreach (string destination in new[] {"1 2", "1 2 0"}) {
+                Respond(l => Check(Actions.Teleport(l,destination).Contains("1 2 0"),"Read back actual landing"), c => {
+                    Check(c[1] == "tpg " + destination && c[2] == "where", "Ground/exact landing mode");
+                    return Line("tpg landed, ground 0.0, put at 0.0, 300 ms") + Line("> where") + Line("at 1.0 2.0 0.0 heading 2.1");
+                });
+            }
+            Respond(l => Fails(() => Actions.Teleport(l,"1 2")), c => Line("tpg NO GROUND, ground 0.0, put at 0.0, 10000 ms"));
+            Respond(l => Fails(() => Actions.Teleport(l,"1 2")), c => Line("tpg landed, ground 0.0, put at 1.0, 300 ms"));
+            Respond(l => Fails(() => Actions.Teleport(l,"1 2")), c => Line("tpg landed, ground 0.0, put at 1.0, 300 ms") + Line("> where") + Line("at 850.0 99.0 1.0 heading 0.0"));
             Respond(l => Actions.Cash(l,1,1000000), c => { Check(c[1] == "wallet bank set 1000000","Wrong bank"); return Line("wallet bank set 1000000: ok, 20 -> 1000000"); });
             Respond(l => Actions.Cash(l,0,1), c => { Check(c[1] == "wallet set 1", "Wrong pocket"); return Line("wallet wallet set 1: ok, 20 -> 1"); });
             Respond(l => Actions.Cash(l,2,123), c => { Check(c[1] == "wallet stash set 123", "Wrong stash"); return Line("wallet stash set 123: ok, 1 -> 123"); });

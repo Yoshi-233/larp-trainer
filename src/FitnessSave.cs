@@ -8,11 +8,13 @@ using System.Threading.Tasks;
 
 namespace LarpTrainer {
     internal sealed class FitnessSave {
-        readonly string root, data, character;
+        readonly string root, data, character, selection;
+        internal bool IsCollection { get { return selection != "training"; } }
         internal readonly int Session;
         internal readonly string Name;
 
-        internal FitnessSave(Game game, ulong player) {
+        internal FitnessSave(Game game, ulong player, string mode) {
+            selection = mode;
             if (player != 0x257E5BAC && player != 0x2FE5AF54) throw new IOException(Ui.Text("请先切换到杰森或露西娅。"));
             character = player == 0x257E5BAC ? "jason" : "lucia";
             Name = player == 0x257E5BAC ? "杰森" : "露西娅";
@@ -43,10 +45,13 @@ namespace LarpTrainer {
             string dir = Path.Combine(Path.GetTempPath(),"LarpTrainer-" + Guid.NewGuid().ToString("N"));
             Directory.CreateDirectory(dir);
             try {
-                Extract(dir,"FitnessSave.ps1",true); Extract(dir,"fitness.cjs",false);
+                Extract(dir,"FitnessSave.ps1",true);
+                if (IsCollection) {
+                    Extract(dir,"story_collectibles.py",false); Extract(dir,"python.zip",false); Extract(dir,"garage.zip",false);
+                } else Extract(dir,"fitness.cjs",false);
                 var start = new ProcessStartInfo(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.System),@"WindowsPowerShell\v1.0\powershell.exe")) {
                     Arguments = "-NoLogo -NoProfile -NonInteractive -ExecutionPolicy RemoteSigned -File " +
-                        Quote(Path.Combine(dir,"FitnessSave.ps1")) + " -GameRoot " + Quote(root) + " -DataRoot " + Quote(data) + " -Character " + character + " -Language " + Ui.Code,
+                        Quote(Path.Combine(dir,"FitnessSave.ps1")) + " -GameRoot " + Quote(root) + " -DataRoot " + Quote(data) + " -Character " + character + " -Mode " + selection + " -Language " + Ui.Code,
                     UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true,
                     StandardOutputEncoding = Encoding.UTF8, StandardErrorEncoding = Encoding.UTF8
                 };
