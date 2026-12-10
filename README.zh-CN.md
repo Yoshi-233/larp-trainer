@@ -6,7 +6,7 @@ Windows 上的 LARP 故事模式中英文修改器。每项功能都有按钮和
 
 ## 已验证的 LARP 启动器（Windows NVIDIA 版）
 
-新版 LARP 发布后可以直接试用。面板用已知启动器的文件哈希显示版本名称。执行游戏内操作时，修改器 0.3.0 会核对 Kerosene 0.9.2-alpha 和游戏构建 1.0.2.1。
+新版 LARP 发布后可以直接试用。面板用已知启动器的文件哈希显示版本名称。执行游戏内操作时，修改器 0.4.0-alpha 会核对 Kerosene 0.9.2-alpha 和游戏构建 1.0.2.1。
 
 下表记录目前验证过的官方启动器，它们均已成功加载修改器 0.3.0 自带的 ViceHook 0.3.2 插件。后续标签测过后可继续补入。
 
@@ -19,7 +19,7 @@ Windows 上的 LARP 故事模式中英文修改器。每项功能都有按钮和
 
 ## 安装与启动
 
-已经能用 LARP 进入故事模式的玩家，只需下载一个 `larp-trainer.exe`，用自己的游戏和存档即可。修改器 0.2.0 实测搭配官方 Windows 版 LARP 1.2.6-rc.1 和游戏 1.0.2.1（1794606036）。[下载 0.3.0 修改器 EXE](https://github.com/Yoshi-233/larp-trainer/releases/download/0.3.0/larp-trainer.exe) · [实测的 LARP 版本](https://github.com/larpcity/larp/releases/tag/v1.2.6-rc.1)
+已经能用 LARP 进入故事模式的玩家，只需下载一个 `larp-trainer.exe`，用自己的游戏和存档即可。修改器 0.2.0 实测搭配官方 Windows 版 LARP 1.2.6-rc.1 和游戏 1.0.2.1（1794606036）。[下载 0.4.0-alpha 修改器 EXE](https://github.com/Yoshi-233/larp-trainer/releases/download/0.4.0-alpha/larp-trainer.exe) · [Alpha 发布说明](https://github.com/Yoshi-233/larp-trainer/releases/tag/0.4.0-alpha) · [稳定版 0.3.0](https://github.com/Yoshi-233/larp-trainer/releases/tag/0.3.0) · [实测的 LARP 版本](https://github.com/larpcity/larp/releases/tag/v1.2.6-rc.1)
 
 1. 在 64 位 Windows 10/11 上双击 `larp-trainer.exe` 打开面板。首次启动时跟随 Windows 界面语言，中文系统使用简体中文，其他系统使用英语。随时可在顶部 **Language / 语言** 选择 English 或简体中文；下次打开会沿用选择。EXE 可以放在桌面或 LARP 目录。面板需要 .NET Framework 4.8 或 4.8.1，如果系统提示缺少运行库，安装微软提供的 **4.8 运行时**。[微软运行时下载](https://dotnet.microsoft.com/zh-cn/download/dotnet-framework/net48)
 2. 首次点 **准备运行组件**。ViceHook 和 Kerosene 0.9.2-alpha 已打包在 EXE 中，面板会离线校验并安装。如果有多套 LARP，先点 **选择 LARP 目录**，选中含 `bin\larp.exe` 或 `larp.exe` 的那一套根目录。
@@ -63,7 +63,7 @@ Windows 上的 LARP 故事模式中英文修改器。每项功能都有按钮和
 
 如果启动器使用自定义 `LARP_DATA_DIR`，请让修改器继承同一个环境变量。工具要求能唯一确定故事自动存档，写入前后都会检查文件，重新打开验证成功后才提交下一版。已满级时会直接显示结果。卧推和跑步机均已验证单次训练完成数，手机健身页的每日进度尚待核对。
 
-## 瞬移和批量收集（0.4.0 预览版）
+## 瞬移和批量收集（0.4.0-alpha）
 
 | 快捷键 | 用法 |
 | --- | --- |

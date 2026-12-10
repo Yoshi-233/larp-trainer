@@ -4,11 +4,11 @@ English · [简体中文](README.zh-CN.md)
 
 A keyboard and mouse trainer for LARP story mode on Windows. Set your balance, adjust player stats, clear a wanted level or enable a toggle from the panel or with a numpad shortcut. The panel shows active toggles in green and plays different sounds when you turn them on and off.
 
-[Download LARP Trainer 0.3.0 for Windows x64](https://github.com/Yoshi-233/larp-trainer/releases/download/0.3.0/larp-trainer.exe) · [Release notes](https://github.com/Yoshi-233/larp-trainer/releases/tag/0.3.0)
+[Download 0.4.0-alpha for Windows x64](https://github.com/Yoshi-233/larp-trainer/releases/download/0.4.0-alpha/larp-trainer.exe) · [Alpha release notes](https://github.com/Yoshi-233/larp-trainer/releases/tag/0.4.0-alpha) · [Stable 0.3.0](https://github.com/Yoshi-233/larp-trainer/releases/tag/0.3.0)
 
 ## Verified LARP launchers (Windows NVIDIA)
 
-You can try a newer LARP launcher as soon as it is available. The trainer uses known launcher hashes to display a version label. For in-game actions, trainer 0.3.0 checks for Kerosene 0.9.2-alpha and game build 1.0.2.1.
+You can try a newer LARP launcher as soon as it is available. The trainer uses known launcher hashes to display a version label. For in-game actions, trainer 0.4.0-alpha checks for Kerosene 0.9.2-alpha and game build 1.0.2.1.
 
 This table records the official launchers tested so far. Each one loaded the ViceHook 0.3.2 plugin bundled with trainer 0.3.0. New tags can be added as they are verified.
 
@@ -26,7 +26,7 @@ The panel shows **Unrecognized build** for these tags. You can still use the pan
 3. Click **Set up components**. The EXE contains ViceHook and Kerosene 0.9.2-alpha and verifies them offline. If you have several installations, first use **Choose LARP folder** to select the one containing `bin\larp.exe` or `larp.exe`.
 4. Keep the panel open. Start LARP as usual, load your story save and enter free roam. If LARP was running during first-time setup, save and restart it once. When the panel reports that ViceHook is loaded, click a button or turn on **Num Lock** and use a shortcut with the game in the foreground.
 
-The previous release was play-tested with LARP 1.2.6-rc.1 and game build 1.0.2.1 (1794606036). Version 0.3.0 adds localization. The gameplay results are recorded in the [0.2.0 test notes (Chinese)](docs/0.2.0.md).
+Trainer 0.2.0 was play-tested with LARP 1.2.6-rc.1 and game build 1.0.2.1 (1794606036). Version 0.3.0 adds localization. The gameplay results are recorded in the [0.2.0 test notes (Chinese)](docs/0.2.0.md).
 
 ## Keyboard shortcuts
 
@@ -56,7 +56,7 @@ Select the character in game, then press **Alt + Num 6**. Save normally and exit
 
 Wait for the panel to show the verified levels, then start LARP and choose **Continue**. Jason’s strength cap is 4, Lucia’s is 5, and both cardio caps are 4. The operation uses the latest story autosave. It checks the new revision before publishing it and preserves manual saves, the other protagonist and body weight. If you use a custom `LARP_DATA_DIR`, start the trainer with the same setting. The in-game workout counter has been tested. Daily progress on the phone’s fitness page still needs verification.
 
-## Teleport and collectible groups (0.4.0 preview)
+## Teleport and collectible groups (0.4.0-alpha)
 
 | Shortcut | Action |
 | --- | --- |
