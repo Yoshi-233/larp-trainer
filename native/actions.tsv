@@ -50,3 +50,7 @@ visuals|Radar and HUD|雷达和 HUD|page|Visuals|
 animations|Animation browser|动作浏览器|page|Animations|
 bindings|Configure keyboard hotkeys|自定义游戏内按键|page|Hotkeys|
 addons|Installed Kerosene addons|已安装的 Kerosene 扩展|page|Addons|
+first_person|First-person view|第一人称视角|toggle|Player|First Person
+restore_actor|Restore original protagonist|恢复原主角|action|Peds|Restore Original Character
+scale|Adjust game menu width|调整游戏菜单宽度|focus|Menu Settings|Menu Width
+reserve_lock|Infinite reserve ammunition|无限备用弹药|toggle|Ammo|Infinite Ammo

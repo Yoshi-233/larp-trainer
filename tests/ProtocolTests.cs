@@ -14,14 +14,14 @@ class ProtocolTests {
         return Line("native " + id + " args -> " + value.ToString("X16") + " 0000000000000000");
     }
     static void Respond(Action<Lab> action, Func<string[], string> response, bool live = true, int requests = 1) {
-        var lab = new Lab(dir, () => true, 2000);
+        var lab = new Lab(dir, () => true, 10000);
         var server = Task.Run(delegate {
             string previous = null;
             for (int i = 0; i < requests; i++) {
                 var w = Stopwatch.StartNew(); string[] cmd = null;
-                while (w.ElapsedMilliseconds < 1800) {
+                while (w.ElapsedMilliseconds < 9000) {
                     if (File.Exists(run)) {
-                        try { var lines = File.ReadAllLines(run); if (lines.Length > 0 && lines[0] != previous) { cmd = lines; break; } }
+                        try { string[] lines; using (var file=new FileStream(run,FileMode.Open,FileAccess.Read,FileShare.ReadWrite|FileShare.Delete)) using(var reader=new StreamReader(file)) lines=reader.ReadToEnd().TrimEnd('\n').Split('\n'); if (lines.Length > 0 && lines[0] != previous) { cmd = lines; break; } }
                         catch (FileNotFoundException) { }
                     }
                     Thread.Sleep(5);

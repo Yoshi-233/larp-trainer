@@ -4,11 +4,27 @@ English · [简体中文](README.zh-CN.md)
 
 A keyboard and mouse trainer for LARP story mode on Windows. Set your balance, adjust player stats, clear a wanted level or enable a toggle from the panel or with a numpad shortcut. The panel shows active toggles in green and plays different sounds when you turn them on and off.
 
-[Download 0.4.0-alpha for Windows x64](https://github.com/Yoshi-233/larp-trainer/releases/download/0.4.0-alpha/larp-trainer.exe) · [Alpha release notes](https://github.com/Yoshi-233/larp-trainer/releases/tag/0.4.0-alpha) · [Stable 0.3.0](https://github.com/Yoshi-233/larp-trainer/releases/tag/0.3.0)
+[Download 0.4.0-beta for Windows x64](https://github.com/Yoshi-233/larp-trainer/releases/download/0.4.0-beta/larp-trainer.exe) · [Beta release notes](https://github.com/Yoshi-233/larp-trainer/releases/tag/0.4.0-beta) · [Stable 0.3.0](https://github.com/Yoshi-233/larp-trainer/releases/tag/0.3.0)
+
+## Beta story tools
+
+Close LARP, select its launcher folder and click **Set up components**. In free roam, choose a **Story tool** and click **Run / open in game**. Quick actions run in the current session. Editors open at their corresponding game menu. The panel distinguishes an opened menu, a toggle state, a dispatched callback and a refusal. A dispatched callback still needs visual confirmation.
+
+| Area | Available in the Beta |
+| --- | --- |
+| Player and movement | Restore health and body protection, clean player, no ragdoll, wanted level and lock, sprint multiplier, super jump, midair dash, three-second anti-gravity and noclip. |
+| Vehicles and weapons | Spawn and tune vehicles, repair, wash, flip, stop, refuel, set power or speed, hold vehicle protection, replenish reserve ammo, no reload, weapon catalogues, loadouts and bullet effects. |
+| World and travel | Time presets, freeze clock, change or lock weather, slow motion, saved named bookmarks, landmarks, five-metre nudges, map reveal, densities and area tools. |
+| Characters and camera | NPC or animal models, protagonist restore, body and wardrobe, bodyguards, gestures, radar, free camera and field of view. |
+| Optional Menyoo DX12 | Auto-drive, manual gearbox, nitro, neon, saved/personal vehicles, fire/explosive ammo, recoil controls, first-person/PostFX, superpowers, scene editor, co-op/chat, scripts and plugins. |
+
+**Four favourites** start at Ctrl + Num 6–9 (heal, repair, named places and air dash). Choose a slot, tool and binding, then save it. Controller shortcuts are opt-in (XInput Back + A/B/X/Y). Keyboard and controller shortcuts require the game in front. Game-menu navigation uses arrows, Enter and Backspace. The F5 Kerosene menu is available separately.
+
+**Menyoo setup** downloads the unmodified official 3.4.5 archive on demand (70 MiB), verifies its SHA-256 and runs its installer for your selected launcher. Start LARP and press RB + D-pad Down or F7. Rebind F7 if it conflicts with LARP first person. Test gameplay changes in single-player; co-op is a separate Menyoo feature. This Beta needs live feedback on visible gameplay effects, controllers and multiplayer. [Menyoo features](https://github.com/joeplenty/menyoo-dx12/blob/v3.4.5/docs/FEATURES.md) · [Chinese testing guide](docs/0.4.0-beta.zh-CN.md)
 
 ## Verified LARP launchers (Windows NVIDIA)
 
-You can try a newer LARP launcher as soon as it is available. The trainer uses known launcher hashes to display a version label. For in-game actions, trainer 0.4.0-alpha checks for Kerosene 0.9.2-alpha and game build 1.0.2.1.
+You can try a newer LARP launcher as soon as it is available. The trainer uses known launcher hashes to display a version label. For in-game actions, trainer 0.4.0-beta checks for Kerosene 0.10.1-alpha and game build 1.0.2.1.
 
 This table records the official launchers tested so far. Each one loaded the ViceHook 0.3.2 plugin bundled with trainer 0.3.0. New tags can be added as they are verified.
 
@@ -23,7 +39,7 @@ The panel shows **Unrecognized build** for these tags. You can still use the pan
 
 1. Open `larp-trainer.exe` on 64-bit Windows 10 or 11. You can keep it on your desktop. If Windows asks for .NET Framework, install the [Microsoft .NET Framework 4.8 runtime](https://dotnet.microsoft.com/en-us/download/dotnet-framework/net48).
 2. Choose **English** or **简体中文** under **Language / 语言** at the top of the panel. On first use, Chinese-language Windows defaults to Simplified Chinese and other systems default to English. You can switch while the panel is open. Your choice and presets are saved for the next session.
-3. Click **Set up components**. The EXE contains ViceHook and Kerosene 0.9.2-alpha and verifies them offline. If you have several installations, first use **Choose LARP folder** to select the one containing `bin\larp.exe` or `larp.exe`.
+3. Click **Set up components**. The EXE contains ViceHook and the adapted Kerosene 0.10.1-alpha and verifies them offline. If you have several installations, first use **Choose LARP folder** to select the one containing `bin\larp.exe` or `larp.exe`.
 4. Keep the panel open. Start LARP as usual, load your story save and enter free roam. If LARP was running during first-time setup, save and restart it once. When the panel reports that ViceHook is loaded, click a button or turn on **Num Lock** and use a shortcut with the game in the foreground.
 
 Trainer 0.2.0 was play-tested with LARP 1.2.6-rc.1 and game build 1.0.2.1 (1794606036). Version 0.3.0 adds localization. The gameplay results are recorded in the [0.2.0 test notes (Chinese)](docs/0.2.0.md).
@@ -56,7 +72,7 @@ Select the character in game, then press **Alt + Num 6**. Save normally and exit
 
 Wait for the panel to show the verified levels, then start LARP and choose **Continue**. Jason’s strength cap is 4, Lucia’s is 5, and both cardio caps are 4. The operation uses the latest story autosave. It checks the new revision before publishing it and preserves manual saves, the other protagonist and body weight. If you use a custom `LARP_DATA_DIR`, start the trainer with the same setting. The in-game workout counter has been tested. Daily progress on the phone’s fitness page still needs verification.
 
-## Teleport and collectible groups (0.4.0-alpha)
+## Teleport and collectible groups (0.4.0-beta)
 
 | Shortcut | Action |
 | --- | --- |
@@ -79,14 +95,14 @@ The collectibles integration is an unofficial modification of Save Garage. It us
 ## Setup and troubleshooting
 
 - Components normally go in `%LOCALAPPDATA%\larp\mods`. A matching manual installation can also be used. The trainer stores the language, folder and presets in `%LOCALAPPDATA%\LarpTrainer\panel.cfg`.
-- If an action times out, unpause in free roam and check the selected folder. In the active mods directory, `ViceHook.log` should contain `[Kerosene] v0.9.2-alpha ready (game 1794606036,`. Another tool may be using `Kerosene\lab.run`. If an old command remains after a crash, exit the game and the tool that created it before renaming the file.
+- If an action times out, unpause in free roam and check the selected folder. In the active mods directory, `ViceHook.log` should contain `[Kerosene] v0.10.1-alpha-lt-beta1 ready (game 1794606036,`. Another tool may be using `Kerosene\lab.run`. If an old command remains after a crash, exit the game and the tool that created it before renaming the file.
 - If ViceHook is still missing after a restart, check the active mods folder and whether the launcher environment sets `LARP_NO_MODS=1`. LARP applies its own search order when multiple installations contain the same plugin. [LARP plugin discovery](https://github.com/larpcity/larp/blob/v1.2.5/apps/larp/src/mods.rs)
 - To disable the bundled components, exit the game and move `Kerosene.asi` and, if no other mod uses it, `ViceHook.dll` to a backup folder. The `Kerosene` directory may contain personal settings.
 - For a bug report, include the trainer and LARP versions, character, shortcut or button, exact panel message, and the in-game values before and after. Include the story chapter when relevant. [Report an issue](https://github.com/Yoshi-233/larp-trainer/issues)
 
 ## Building on Windows
 
-Run these commands in Windows PowerShell. The build uses Git for Windows and the 64-bit .NET Framework C# compiler. It pins the Save Garage source revision and verifies the Kerosene and embedded Python downloads before packaging.
+Run these commands in Windows PowerShell. The build uses Git for Windows with the 64-bit .NET Framework C# compiler and Visual Studio 2022 C++ x64 build tools. It pins the Save Garage source revision and verifies the Kerosene and embedded Python downloads before packaging.
 
 ```powershell
 git clone https://github.com/Yoshi-233/larp-trainer.git
@@ -99,7 +115,7 @@ The output is `build\larp-trainer.exe`. Use `.\build.ps1` for a build only. The 
 
 ## Credits and license
 
-LARP Trainer is licensed under GPL-3.0-or-later. It bundles the LARP build of Kerosene and ViceHook. Their notices are installed under `Kerosene\licenses`. Character mechanics draw on **worldsmith by worldsmithh**. [License](LICENSE) · [Kerosene release](https://github.com/ACDevkit/Kerosene/releases/tag/v0.9.2-alpha) · [ViceHook](https://github.com/0x000NULL/vicehook) · [Worldsmith attribution](notices/worldsmith.md)
+LARP Trainer is licensed under GPL-3.0-or-later. It bundles ViceHook and a modified Kerosene 0.10.1-alpha build. The patch and catalogue in native/ connect the panel to existing gameplay menu callbacks. Their notices are installed under `Kerosene\licenses`. Character mechanics draw on **worldsmith by worldsmithh**. [License](LICENSE) · [Kerosene release](https://github.com/ACDevkit/Kerosene/releases/tag/v0.10.1-alpha) · [ViceHook](https://github.com/0x000NULL/vicehook) · [Worldsmith attribution](notices/worldsmith.md)
 
 Based on Save Garage by NotHGM (https://github.com/NotHGM/save-garage)
 

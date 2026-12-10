@@ -4,9 +4,15 @@
 
 Windows 上的 LARP 故事模式中英文修改器。每项功能都有按钮和游戏内快捷键。打开面板可用鼠标直接点，游戏在前台时可用数字小键盘。面板用绿色和文字标明开启状态，执行一次的按钮只短暂亮起。
 
+## Beta 新增功能
+
+故事模式工具包含回血、清理角色、警星锁定、超级跳、空中冲刺、修车加油、武器预设、天气、命名传送点、角色外观、保镖、地图和自由镜头。Ctrl＋小键盘 6–9 是可改绑的四个常用位，也能绑定手柄。自动驾驶、氮气、念动力、场景和合作等通过面板里的可选 Menyoo 官方安装程序启用。
+
+升级前退出 LARP，打开 Beta 并点 **准备运行组件**，再启动故事模式。菜单位置、默认按键、升级说明和实机验证步骤见[中文 Beta 使用与测试说明](docs/0.4.0-beta.zh-CN.md)。
+
 ## 已验证的 LARP 启动器（Windows NVIDIA 版）
 
-新版 LARP 发布后可以直接试用。面板用已知启动器的文件哈希显示版本名称。执行游戏内操作时，修改器 0.4.0-alpha 会核对 Kerosene 0.9.2-alpha 和游戏构建 1.0.2.1。
+新版 LARP 发布后可以直接试用。面板用已知启动器的文件哈希显示版本名称。执行游戏内操作时，修改器 0.4.0-beta 会核对 Kerosene 0.10.1-alpha 和游戏构建 1.0.2.1。
 
 下表记录目前验证过的官方启动器，它们均已成功加载修改器 0.3.0 自带的 ViceHook 0.3.2 插件。后续标签测过后可继续补入。
 
@@ -19,10 +25,10 @@ Windows 上的 LARP 故事模式中英文修改器。每项功能都有按钮和
 
 ## 安装与启动
 
-已经能用 LARP 进入故事模式的玩家，只需下载一个 `larp-trainer.exe`，用自己的游戏和存档即可。修改器 0.2.0 实测搭配官方 Windows 版 LARP 1.2.6-rc.1 和游戏 1.0.2.1（1794606036）。[下载 0.4.0-alpha 修改器 EXE](https://github.com/Yoshi-233/larp-trainer/releases/download/0.4.0-alpha/larp-trainer.exe) · [Alpha 发布说明](https://github.com/Yoshi-233/larp-trainer/releases/tag/0.4.0-alpha) · [稳定版 0.3.0](https://github.com/Yoshi-233/larp-trainer/releases/tag/0.3.0) · [实测的 LARP 版本](https://github.com/larpcity/larp/releases/tag/v1.2.6-rc.1)
+已经能用 LARP 进入故事模式的玩家，只需下载一个 `larp-trainer.exe`，用自己的游戏和存档即可。修改器 0.2.0 实测搭配官方 Windows 版 LARP 1.2.6-rc.1 和游戏 1.0.2.1（1794606036）。[下载 0.4.0-beta 修改器 EXE](https://github.com/Yoshi-233/larp-trainer/releases/download/0.4.0-beta/larp-trainer.exe) · [Beta 发布说明](https://github.com/Yoshi-233/larp-trainer/releases/tag/0.4.0-beta) · [稳定版 0.3.0](https://github.com/Yoshi-233/larp-trainer/releases/tag/0.3.0) · [实测的 LARP 版本](https://github.com/larpcity/larp/releases/tag/v1.2.6-rc.1)
 
 1. 在 64 位 Windows 10/11 上双击 `larp-trainer.exe` 打开面板。首次启动时跟随 Windows 界面语言，中文系统使用简体中文，其他系统使用英语。随时可在顶部 **Language / 语言** 选择 English 或简体中文；下次打开会沿用选择。EXE 可以放在桌面或 LARP 目录。面板需要 .NET Framework 4.8 或 4.8.1，如果系统提示缺少运行库，安装微软提供的 **4.8 运行时**。[微软运行时下载](https://dotnet.microsoft.com/zh-cn/download/dotnet-framework/net48)
-2. 首次点 **准备运行组件**。ViceHook 和 Kerosene 0.9.2-alpha 已打包在 EXE 中，面板会离线校验并安装。如果有多套 LARP，先点 **选择 LARP 目录**，选中含 `bin\larp.exe` 或 `larp.exe` 的那一套根目录。
+2. 首次点 **准备运行组件**。ViceHook 和 Kerosene 0.10.1-alpha 已打包在 EXE 中，面板会离线校验并安装。如果有多套 LARP，先点 **选择 LARP 目录**，选中含 `bin\larp.exe` 或 `larp.exe` 的那一套根目录。
 3. 保持面板打开，用平时的 LARP 启动器进入故事模式。如果准备组件时游戏已经开着，先保存，再重启游戏一次。面板显示「本次游戏已加载 ViceHook」且角色能自由活动后，就能用鼠标点面板按钮，或打开 **Num Lock** 在游戏里按数字小键盘快捷键。
 
 日常功能用内置组件即可。**力量和有氧一键满级** 首次使用会额外联网下载约 34 MiB 的 StorySave，之后复用本机缓存。保存和重进游戏的步骤见下方该功能的说明。
@@ -63,7 +69,7 @@ Windows 上的 LARP 故事模式中英文修改器。每项功能都有按钮和
 
 如果启动器使用自定义 `LARP_DATA_DIR`，请让修改器继承同一个环境变量。工具要求能唯一确定故事自动存档，写入前后都会检查文件，重新打开验证成功后才提交下一版。已满级时会直接显示结果。卧推和跑步机均已验证单次训练完成数，手机健身页的每日进度尚待核对。
 
-## 瞬移和批量收集（0.4.0-alpha）
+## 瞬移和批量收集（0.4.0-beta）
 
 | 快捷键 | 用法 |
 | --- | --- |
@@ -89,7 +95,7 @@ Windows 上的 LARP 故事模式中英文修改器。每项功能都有按钮和
 
 ## 编译和验证
 
-Windows PowerShell，仓库根目录运行以下命令。需要 Git for Windows 和 64 位 .NET Framework C# 编译器。首次构建拉取固定提交的 Save Garage 源码，并下载校验 Kerosene 和 Python 嵌入包，之后可复用 `build` 里的缓存。编译器把运行组件、训练处理脚本和许可证打包进一个 EXE。
+Windows PowerShell，仓库根目录安装 Visual Studio 2022 的 C++ x64 编译工具后，运行以下命令。需要 Git for Windows 和 64 位 .NET Framework C# 编译器。首次构建拉取固定提交的 Save Garage 源码，并下载校验 Kerosene 和 Python 嵌入包，之后可复用 `build` 里的缓存。编译器把运行组件、训练处理脚本和许可证打包进一个 EXE。
 
 ```powershell
 git clone https://github.com/Yoshi-233/larp-trainer.git
@@ -103,16 +109,16 @@ cd larp-trainer
 ## 兼容性和排查
 
 - 修改器通过实际组件目录下的 `Kerosene\lab.run` 发送游戏操作，在同一目录下的 `ViceHook.log` 读取带本次标记的结果。首次操作会检查 Kerosene 版本、游戏构建以及当前角色。快捷键仅在对应的游戏窗口处于前台时触发。
-- 提示未收到回执时，先确认游戏已取消暂停，日志中能看到 `[Kerosene] v0.9.2-alpha ready (game 1794606036,`，并检查选中的游戏目录。已有的其他工具命令会保留。异常退出若遗留 `lab.run`，请先退出游戏和写入它的工具，再将文件重命名备查。
+- 提示未收到回执时，先确认游戏已取消暂停，日志中能看到 `[Kerosene] v0.10.1-alpha-lt-beta1 ready (game 1794606036,`，并检查选中的游戏目录。已有的其他工具命令会保留。异常退出若遗留 `lab.run`，请先退出游戏和写入它的工具，再将文件重命名备查。
 - 如果重启游戏后面板仍提示尚未加载，请核对当前启动器实际使用的插件目录，并检查启动环境是否设置了 `LARP_NO_MODS=1`。该设置会禁用插件。多个安装目录里的同名插件会按 LARP 自身的查找顺序生效。[LARP 插件目录说明](https://github.com/larpcity/larp/blob/v1.2.5/apps/larp/src/mods.rs)
 - 要停用面板准备的组件，请退出游戏，在面板显示的用户插件目录中将 `ViceHook.dll` 和 `Kerosene.asi` 移到备份目录。若其他模组也在使用 ViceHook，请保留该 DLL。`Kerosene` 子目录可能含有个人设置，可以保留或备份。
 
 ## 致谢与许可
 
-运行时依赖 [Kerosene](https://github.com/ACDevkit/Kerosene/blob/v0.9.2-alpha/src/lab.cpp) 和 [ViceHook](https://github.com/0x000NULL/vicehook)。余额回执遵循 Kerosene 的钱包接口。角色感情、侧写、专注和警方关注的接口参考 **worldsmith by worldsmithh**。[角色机制来源](https://github.com/worldsmithh/WorldSmithTrainerVI/blob/210e726ee3e6961096435ba6f22766d56292466b/core/src/character.rs) · [原作者署名](notices/worldsmith.md)
+运行时依赖 [Kerosene](https://github.com/ACDevkit/Kerosene/blob/v0.10.1-alpha/src/lab.cpp) 和 [ViceHook](https://github.com/0x000NULL/vicehook)。余额回执遵循 Kerosene 的钱包接口。角色感情、侧写、专注和警方关注的接口参考 **worldsmith by worldsmithh**。[角色机制来源](https://github.com/worldsmithh/WorldSmithTrainerVI/blob/210e726ee3e6961096435ba6f22766d56292466b/core/src/character.rs) · [原作者署名](notices/worldsmith.md)
 
 Based on Save Garage by NotHGM (https://github.com/NotHGM/save-garage)
 
 训练功能参考 Save Garage 整理的角色体质字段，通过 Cuebert 的 StorySave 读写并重新打开自动存档。[字段研究署名](notices/save-garage.txt) · [StorySave 1.0.0](https://github.com/Cuebert/gta6-save-editor/releases/tag/v1.0.0)
 
-本项目源码采用 GPL-3.0-or-later。内置组件取自 Kerosene 的 `v0.9.2-alpha` LARP 发行包，保留上游二进制和数据文件。安装后可在 `Kerosene\licenses` 查看组件许可证和第三方署名。[本项目许可证](LICENSE) · [运行组件原始发行页](https://github.com/ACDevkit/Kerosene/releases/tag/v0.9.2-alpha)
+本项目源码采用 GPL-3.0-or-later。内置组件取自 Kerosene 的 `v0.10.1-alpha` LARP 发行包，ViceHook 保留原版，Kerosene 由固定上游源码和本项目 native/ 中的面板适配代码构建。安装后可在 `Kerosene\licenses` 查看组件许可证和第三方署名。[本项目许可证](LICENSE) · [运行组件原始发行页](https://github.com/ACDevkit/Kerosene/releases/tag/v0.10.1-alpha)

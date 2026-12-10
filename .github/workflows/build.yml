@@ -13,7 +13,9 @@ jobs:
       - name: Check actual LARP plugin discovery on three releases
         if: github.event_name == 'workflow_dispatch'
         shell: powershell
-        run: ./tests/LoaderSmoke.ps1
+        run: |
+          ./tests/BetaUpgrade.ps1
+          ./tests/LoaderSmoke.ps1
       - uses: actions/upload-artifact@v4
         with:
           name: larp-trainer-win-x64

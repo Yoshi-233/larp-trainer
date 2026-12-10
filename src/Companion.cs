@@ -50,7 +50,7 @@ namespace LarpTrainer {
                 var start = new ProcessStartInfo {
                     FileName = Path.Combine(Environment.SystemDirectory,@"WindowsPowerShell\v1.0\powershell.exe"),
                     Arguments = "-NoProfile -ExecutionPolicy RemoteSigned -File \"" + script + "\" -SkipBuild -GameDir \"" + root + "\"",
-                    WorkingDirectory = Path.GetDirectoryName(script), UseShellExecute = false
+                    WorkingDirectory = Path.GetDirectoryName(script), UseShellExecute = true
                 };
                 await Task.Run(delegate {
                     using (var installer = Process.Start(start)) {
