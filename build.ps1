@@ -7,18 +7,18 @@ New-Item -ItemType Directory -Force build | Out-Null
 & (Join-Path $PSScriptRoot 'pack-runtime.ps1')
 $runtime = @('/reference:System.IO.Compression.dll', '/resource:build\runtime.zip,LarpTrainer.Runtime.zip', 'src\RuntimeSetup.cs')
 $fitness = @('/resource:src\FitnessSave.ps1,LarpTrainer.FitnessSave.ps1','/resource:src\fitness.cjs,LarpTrainer.fitness.cjs','src\FitnessSave.cs')
-& $csc /nologo src\Ui.cs /warnaserror+ /codepage:65001 /optimize+ /platform:x64 /target:winexe /out:build\larp-trainer.exe /reference:System.Windows.Forms.dll /reference:System.Drawing.dll @runtime @fitness src\Lab.cs src\Launcher.cs src\Panel.cs src\Program.cs
+& $csc /nologo /warnaserror+ /codepage:65001 /optimize+ /platform:x64 /target:winexe /out:build\larp-trainer.exe /reference:System.Windows.Forms.dll /reference:System.Drawing.dll @runtime @fitness src\Ui.cs src\Lab.cs src\Launcher.cs src\Panel.cs src\Program.cs
 if ($LASTEXITCODE) { exit $LASTEXITCODE }
 if ($Test) {
-    & $csc /nologo src\Ui.cs /warnaserror+ /codepage:65001 /target:exe /out:build\protocol-tests.exe src\Lab.cs tests\ProtocolTests.cs
+    & $csc /nologo /warnaserror+ /codepage:65001 /target:exe /out:build\protocol-tests.exe src\Ui.cs src\Lab.cs tests\ProtocolTests.cs
     if ($LASTEXITCODE) { exit $LASTEXITCODE }
     & .\build\protocol-tests.exe
     if ($LASTEXITCODE) { exit $LASTEXITCODE }
-    & $csc /nologo src\Ui.cs /warnaserror+ /codepage:65001 /platform:x64 /target:exe /out:build\launcher-tests.exe @runtime src\Launcher.cs tests\LauncherTests.cs
+    & $csc /nologo /warnaserror+ /codepage:65001 /platform:x64 /target:exe /out:build\launcher-tests.exe @runtime src\Ui.cs src\Launcher.cs tests\LauncherTests.cs
     if ($LASTEXITCODE) { exit $LASTEXITCODE }
     & .\build\launcher-tests.exe
     if ($LASTEXITCODE) { exit $LASTEXITCODE }
-    & $csc /nologo src\Ui.cs /warnaserror+ /codepage:65001 /target:exe /out:build\runtime-tests.exe @runtime tests\RuntimeTests.cs
+    & $csc /nologo /warnaserror+ /codepage:65001 /target:exe /out:build\runtime-tests.exe @runtime src\Ui.cs tests\RuntimeTests.cs
     if ($LASTEXITCODE) { exit $LASTEXITCODE }
     & .\build\runtime-tests.exe
     if ($LASTEXITCODE) { exit $LASTEXITCODE }
