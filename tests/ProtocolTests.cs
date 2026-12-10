@@ -42,10 +42,10 @@ class ProtocolTests {
         Directory.CreateDirectory(Path.Combine(dir,"Kerosene"));
         log = Path.Combine(dir,"ViceHook.log"); run = Path.Combine(dir,"Kerosene","lab.run");
         try {
-            File.WriteAllText(log, "[Kerosene] v0.9.2-alpha ready (game 1794606036, ViceHook 000302, larp): test\n" + Line("done"));
+            File.WriteAllText(log, "[Kerosene] v0.10.1-alpha-lt-beta1 ready (game 1794606036, ViceHook 000302, larp): test\n" + Line("done"));
             var lab = new Lab(dir, () => true, 120);
             lab.CheckVersion();
-            File.AppendAllText(log, "[Kerosene] v0.9.2-alpha ready (game 99, ViceHook 000302, larp): test\n");
+            File.AppendAllText(log, "[Kerosene] v0.10.1-alpha-lt-beta1 ready (game 99, ViceHook 000302, larp): test\n");
             Fails(lab.CheckVersion);
             Check(Actions.Coordinates("-1.25, 3.0 0") == "-1.25 3 0","Coordinate normalization");
             foreach (string bad in new[] {"12", "1 2 3 4", "NaN 2", "0 Infinity", "1 2\\ntpg 2 2"})

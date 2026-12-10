@@ -31,8 +31,8 @@ namespace LarpTrainer {
                 while ((line = reader.ReadLine()) != null)
                     if (line.Contains("[Kerosene] v") && line.Contains(" ready (game ")) last = line;
             }
-            if (last == null || !last.Contains("[Kerosene] v0.9.2-alpha ready (game 1794606036,"))
-                throw new IOException(Ui.Text("需要 Kerosene 0.9.2-alpha 和游戏 1.0.2.1，请检查 mods 里的 ViceHook.log。"));
+            if (last == null || !last.Contains("[Kerosene] v0.10.1-alpha-lt-beta1 ready (game 1794606036,"))
+                throw new IOException(Ui.Text("需要 Kerosene 0.10.1-alpha-lt-beta1 和游戏 1.0.2.1，请检查 mods 里的 ViceHook.log。"));
         }
 
         // Kerosene watches for a changed, complete file every 500 ms. File.Move also

@@ -132,7 +132,7 @@ namespace LarpTrainer {
             { "路径含无效字符。", "The path contains an invalid character." },
             { "训练组件缺失。", "A training component is missing." },
             { "游戏指令正在执行，请等待当前回执。", "A game command is in progress. Wait for its response." },
-            { "需要 Kerosene 0.9.2-alpha 和游戏 1.0.2.1，请检查 mods 里的 ViceHook.log。", "Kerosene 0.9.2-alpha and game build 1.0.2.1 are required. Check ViceHook.log in the mods folder." },
+            { "需要 Kerosene 0.10.1-alpha-lt-beta1 和游戏 1.0.2.1，请检查 mods 里的 ViceHook.log。", "Kerosene 0.10.1-alpha-lt-beta1 and game build 1.0.2.1 are required. Check ViceHook.log in the mods folder." },
             { "当前游戏进程已退出。", "The game has exited." },
             { "游戏日志已重新创建，请重新连接。", "The game log was replaced. Reconnect to the game." },
             { "游戏日志格式异常。", "Unexpected game log format." },

@@ -8,7 +8,7 @@ using System.Windows.Forms;
 [assembly: AssemblyProduct("larp-trainer")]
 [assembly: AssemblyVersion("0.4.0.0")]
 [assembly: AssemblyFileVersion("0.4.0.0")]
-[assembly: AssemblyInformationalVersion("0.4.0-alpha")]
+[assembly: AssemblyInformationalVersion("0.4.0-beta")]
 namespace LarpTrainer {
     internal static class Program {
         [STAThread]
@@ -25,12 +25,16 @@ namespace LarpTrainer {
                     File.WriteAllLines(settings, legacy);
                     using (var panel = new Panel(settings)) {
                         panel.Show(); Application.DoEvents();
+                        var tools = (ComboBox)panel.Controls.Find("BetaTools",true)[0];
+                        if (tools.Items.Count != Panel.Catalogue.Count || tools.Items.Count < 50) return 8;
+                        tools.SelectedIndex = 12;
                         var language = (ComboBox)panel.Controls.Find("Language", true)[0];
                         var master = (Button)panel.Controls.Find("Action21", true)[0];
                         language.SelectedIndex = 0;
                         master.PerformClick();
                         foreach (int index in new[] { 1, 0, 1 }) {
                             language.SelectedIndex = index;
+                            if (tools.SelectedIndex != 12 || tools.Text != Panel.Catalogue[12].ToString()) return 9;
                             foreach (int key in new[] {0,1,2,3,4,5,6,7,8,9,11,12,13,14,15,16,17,18,21,22,23,24,25,26}) {
                                 var controls = panel.Controls.Find("Action"+key,true);
                                 if (controls.Length != 1 || !(controls[0] is Button) || controls[0].AccessibleName != (string)controls[0].Tag) return 1;

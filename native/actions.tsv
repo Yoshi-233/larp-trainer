@@ -1,0 +1,52 @@
+heal|Refill health and body protection|回满生命和身体各区防护|action|Player|Heal & Restore Vitals
+clean|Clean player|清除角色血迹和湿身效果|custom||
+ragdoll|No ragdoll|禁止布娃娃倒地|toggle|Player|No Ragdoll
+never_wanted|Never wanted|永不通缉|toggle|Player|Never Wanted
+stars|Choose a wanted level|设置目标警星|focus|Wanted Level|Stars
+lock_stars|Lock selected wanted level|锁定选定警星|toggle|Wanted Level|Lock Wanted Level
+sprint|Sprint multiplier|奔跑速度倍率|focus|Player|Run Speed
+jump|Super jump|超级跳跃|custom||
+antigravity|Player anti-gravity|角色反重力|custom||
+dash|Forward air dash|空中向前冲刺|custom||
+noclip|Noclip flight|穿墙飞行|toggle|Player|Noclip
+repair|Repair current vehicle|修复当前载具|action|Vehicle Options|Instant Repair
+autorepair|Automatic repairs|自动修车|toggle|Vehicle Options|Auto Repair
+car_god|Vehicle invincibility|载具无敌|toggle|Vehicle Options|Indestructible
+flip|Flip vehicle upright|扶正载具|action|Vehicle Options|Flip Upright
+wash|Wash vehicle|清洗载具|custom||
+brake|Instant brake|立即刹停|action|Vehicle Options|Stop
+fuel|Refuel|立即加油|action|Vehicle Options|Refuel
+fuel_lock|Infinite fuel|无限燃油|toggle|Vehicle Options|Infinite Fuel
+power|Engine power|发动机功率|focus|Vehicle Options|Engine Power
+top_speed|Top speed boost|最高速度加成|focus|Vehicle Options|Top Speed Boost
+vehicle_spawn|Vehicle catalogue and model search|载具生成和车型搜索|page|Vehicle Spawner|
+vehicle_options|Vehicle upgrades, colours and tuning|载具升级、调色和调校|page|Vehicle Options|
+ammo|Refill reserve ammo|补满备用弹药|action|Ammo|Refill All Ammo
+no_reload|No reload|免换弹|toggle|Ammo|No Reload
+weapons|Weapon catalogue|武器目录|page|Give Weapons|
+loadouts|Save, edit and equip weapon loadouts|保存、修改及切换武器预设|page|Loadouts|
+impacts|Bullet impact effects|子弹命中效果|focus|Bullets & Gun Modes|Impact Effect
+noon|Set noon|设为正午|action|Time & Weather|Noon 12:00
+midnight|Set midnight|设为午夜|action|Time & Weather|Midnight 00:00
+freeze_clock|Freeze clock|冻结时钟|toggle|Time & Weather|Freeze Clock
+weather|Change weather|选择天气|focus|Time & Weather|Weather
+lock_weather|Lock weather|锁定天气|toggle|Time & Weather|Keep This Weather
+normal_weather|Restore normal weather|恢复正常天气|action|Time & Weather|Back to Normal Weather
+speed|Slow motion and normal speed|慢动作和正常速度|focus|Time & Weather|Game Speed
+bookmarks|Named bookmarks and return travel|命名并保存多个传送点|page|Saved Locations|
+landmarks|Landmark catalogue|地标传送目录|page|Locations|
+forward|Move forward five metres|向前移动五米|custom||
+up|Move up five metres|向上移动五米|custom||
+models|Play as NPCs or animals and restore character|变身 NPC 或动物及恢复主角|page|Peds|
+wardrobe|Clothes, outfits, face and body|服饰、套装、脸型和体型|page|Wardrobe|
+bodyguards|Recruit and manage bodyguards|招募和管理保镖|page|Bodyguards|
+npc|Inspect and interact with NPCs|查看和操作 NPC|page|NPC Inspector|
+map|Reveal map|点亮地图|action|World|Reveal Map
+population|Population and traffic density|行人和车流密度|page|World|
+freeze_area|Freeze traffic and pedestrians|冻结周围车辆和行人|toggle|World|Freeze Traffic & Peds
+clear_area|Area clearing and radius|范围清理和半径|focus|World|Clear Radius
+camera|Free camera, FOV and flight speed|自由镜头、视野和飞行速度|page|Creator & Freecam|
+visuals|Radar and HUD|雷达和 HUD|page|Visuals|
+animations|Animation browser|动作浏览器|page|Animations|
+bindings|Configure keyboard hotkeys|自定义游戏内按键|page|Hotkeys|
+addons|Installed Kerosene addons|已安装的 Kerosene 扩展|page|Addons|

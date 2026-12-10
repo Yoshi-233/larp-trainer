@@ -35,7 +35,7 @@ namespace LarpTrainer {
         internal static void Play(int tone) { try { players[tone].Play(); } catch (InvalidOperationException) {} }
     }
 
-    internal sealed class Panel : Form {
+    internal sealed partial class Panel : Form {
         readonly Button prepare;
         bool preparing, changingLanguage;
         readonly List<Action> translateControls = new List<Action>();
@@ -166,6 +166,7 @@ namespace LarpTrainer {
             AddAction(grid, Recall, "Ctrl + Num 4", "返回记录点");
             AddAction(grid, Collect, "Ctrl + Num 5", "登记所选收集品（下次读档）");
             AddAction(grid, Master, "Ctrl + Alt + Home", "快捷键和自动补充");
+            AddBetaControls(page);
             page.Controls.Add(grid);
             page.Controls.Add(switches); page.Controls.Add(status);
             page.Controls.Add(Caption("游戏组件 Kerosene / ViceHook　·　角色机制参考 worldsmith by worldsmithh"));
@@ -217,6 +218,7 @@ namespace LarpTrainer {
         void UpdateLimit() { amount.Maximum = account.SelectedIndex == 0 ? 20000 : 999999999; }
         async void PrepareRuntime() {
             if (preparing || busy || closing) return;
+            if (RunnerOpen()) { status.Text = B("Save and close LARP before setting up components.","请先保存并退出 LARP，再准备运行组件。"); return; }
             preparing = true; prepare.Enabled = false;
             status.Text = Ui.Text("正在校验并准备内置组件…");
             try {
@@ -311,6 +313,7 @@ namespace LarpTrainer {
             uint fg = Game.ForegroundPid();
             bool master = Down(0x11) && Down(0x12) && Down(0x24);
             bool ctrl = Down(0x11), alt = Down(0x12), shift = Down(0x10);
+            int favorite = PollFavorites(ctrl,alt,shift);
             int press = -1;
             for (int i = 0; i < held.Length; i++) {
                 bool now = Down(0x60 + i); if (now && !held[i]) press = i; held[i] = now;
@@ -358,6 +361,7 @@ namespace LarpTrainer {
             }
             if (toggleMaster) { Submit(Master,false); return; }
             if (!active) return;
+            if (favorite >= 0) { Submit(favorite,false); return; }
             if (press >= 0 && !shift && !(ctrl && alt)) {
                 if (ctrl && (press < 1 || press > 5)) return;
                 int key = ctrl ? Master + press : alt ? 10 + press : press;
@@ -378,6 +382,7 @@ namespace LarpTrainer {
             if (gamePid == 0 || !hasLab || hookLoaded == false) { status.Text = detected.Text; return; }
             busy = true; refreshing = key == 20;
             int acct = account.SelectedIndex, target = (int)amount.Value, b = bond.SelectedIndex, r = role.SelectedIndex, p = profile.SelectedIndex;
+            Entry tool = key == SelectedTool ? Catalogue[tools.SelectedIndex] : key > SelectedTool ? FindTool(favorites[key-SelectedTool-1]) : null;
             string destination = coordinates.Text;
             int selection = collection.SelectedIndex;
             int need = (int)(key == 7 ? fatigue.Value : hunger.Value);
@@ -386,13 +391,14 @@ namespace LarpTrainer {
                     if (key != 20 && !fromButton && Game.ForegroundPid() != (uint)game.Id) return;
                     if (session != game.Id) Reset();
                     session = game.Id;
-                    var lab = new Lab(game.Mods, game.Running, key == Waypoint || key == ToCoordinates || key == Recall ? 22000 : 6500);
+                    var lab = new Lab(game.Mods, game.Running, tool != null || key == Waypoint || key == ToCoordinates || key == Recall ? 22000 : 6500);
                     int sound = 2; string result = "";
                     bool newGod = god, newAmmo = ammo, newFloor = floor, newFocus = focusLock, newHidden = hidden, newStamina = staminaLock;
                     await Task.Run(delegate {
                         // Probe the actual game and live actor before submitting a mutation.
                         if (checkedSession != game.Id) lab.CheckVersion();
                         string actor = Actions.Actor(lab.Exchange());
+                        if (tool != null) { result = RunTool(lab,tool,out sound); return; }
                         switch (key) {
                             case 0: newGod = !god; if (newGod || Actions.Exists(lab,godOwner)) Actions.God(lab,newGod,newGod ? actor : godOwner); if (newGod) godOwner = actor; sound = newGod ? 0 : 1; result = Ui.Text("无敌状态已读回。"); break;
                             case 1: newAmmo = !ammo; if (newAmmo || Actions.Exists(lab,ammoOwner)) Actions.Ammo(lab,newAmmo,newAmmo ? actor : ammoOwner); if (newAmmo) ammoOwner = actor; sound = newAmmo ? 0 : 1; result = Ui.Text("无限弹匣指令已执行。"); break;

@@ -32,7 +32,7 @@ class RuntimeTests {
             try { RuntimeSetup.Prepare(exe, user); throw new Exception("partial higher-priority installation accepted"); }
             catch (IOException) {}
             File.Copy(Path.Combine(user, RuntimeSetup.Plugin), Path.Combine(gameMods, RuntimeSetup.Plugin));
-            Check(RuntimeSetup.Resolve(exe, user) == gameMods && !RuntimeSetup.Prepare(exe, user), "reuse manual installation");
+            Check(RuntimeSetup.Resolve(exe, user) == gameMods && RuntimeSetup.Prepare(exe, user) && !RuntimeSetup.Prepare(exe, user), "repair then reuse manual installation");
             File.WriteAllText(manualHook, "different version");
             try { RuntimeSetup.Prepare(exe, user); throw new Exception("overwrote manual runtime"); }
             catch (IOException) {}
