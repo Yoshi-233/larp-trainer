@@ -6,9 +6,11 @@ A keyboard and mouse trainer for LARP story mode on Windows. Set your balance, a
 
 [Download LARP Trainer 0.3.0 for Windows x64](https://github.com/Yoshi-233/larp-trainer/releases/download/0.3.0/larp-trainer.exe) · [Release notes](https://github.com/Yoshi-233/larp-trainer/releases/tag/0.3.0)
 
-## LARP 1.3 compatibility (Windows NVIDIA)
+## Verified LARP launchers (Windows NVIDIA)
 
-The following official launchers loaded the ViceHook 0.3.2 plugin bundled in the published LARP Trainer 0.3.0 EXE.
+You can try a newer LARP launcher as soon as it is available. The trainer uses known launcher hashes to display a version label. For in-game actions, trainer 0.3.0 checks for Kerosene 0.9.2-alpha and game build 1.0.2.1.
+
+This table records the official launchers tested so far. Each one loaded the ViceHook 0.3.2 plugin bundled with trainer 0.3.0. New tags can be added as they are verified.
 
 | LARP release | Verified tags |
 | --- | --- |
@@ -24,7 +26,7 @@ The panel shows **Unrecognized build** for these tags. You can still use the pan
 3. Click **Set up components**. The EXE contains ViceHook and Kerosene 0.9.2-alpha and verifies them offline. If you have several installations, first use **Choose LARP folder** to select the one containing `bin\larp.exe` or `larp.exe`.
 4. Keep the panel open. Start LARP as usual, load your story save and enter free roam. If LARP was running during first-time setup, save and restart it once. When the panel reports that ViceHook is loaded, click a button or turn on **Num Lock** and use a shortcut with the game in the foreground.
 
-The previous release was play-tested with LARP 1.2.6-rc.1 and game build 1.0.2.1 (1794606036). The panel also recognizes official LARP 1.2.4 and 1.2.5 executables. Version 0.3.0 adds localization. The gameplay results are recorded in the [0.2.0 test notes (Chinese)](docs/0.2.0.md).
+The previous release was play-tested with LARP 1.2.6-rc.1 and game build 1.0.2.1 (1794606036). Version 0.3.0 adds localization. The gameplay results are recorded in the [0.2.0 test notes (Chinese)](docs/0.2.0.md).
 
 ## Keyboard shortcuts
 
@@ -58,7 +60,7 @@ Wait for the panel to show the verified levels, then start LARP and choose **Con
 
 - Components normally go in `%LOCALAPPDATA%\larp\mods`. A matching manual installation can also be used. The trainer stores the language, folder and presets in `%LOCALAPPDATA%\LarpTrainer\panel.cfg`.
 - If an action times out, unpause in free roam and check the selected folder. In the active mods directory, `ViceHook.log` should contain `[Kerosene] v0.9.2-alpha ready (game 1794606036,`. Another tool may be using `Kerosene\lab.run`. If an old command remains after a crash, exit the game and the tool that created it before renaming the file.
-- If ViceHook is still missing after a restart, check your LARP build and whether its launch environment sets `LARP_NO_MODS=1`. LARP applies its own search order when multiple installations contain the same plugin. [LARP plugin discovery](https://github.com/larpcity/larp/blob/v1.2.5/apps/larp/src/mods.rs)
+- If ViceHook is still missing after a restart, check the active mods folder and whether the launcher environment sets `LARP_NO_MODS=1`. LARP applies its own search order when multiple installations contain the same plugin. [LARP plugin discovery](https://github.com/larpcity/larp/blob/v1.2.5/apps/larp/src/mods.rs)
 - To disable the bundled components, exit the game and move `Kerosene.asi` and, if no other mod uses it, `ViceHook.dll` to a backup folder. The `Kerosene` directory may contain personal settings.
 - For a bug report, include the trainer and LARP versions, character, shortcut or button, exact panel message, and the in-game values before and after. Include the story chapter when relevant. [Report an issue](https://github.com/Yoshi-233/larp-trainer/issues)
 

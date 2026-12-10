@@ -4,9 +4,11 @@
 
 Windows 上的 LARP 故事模式中英文修改器。每项功能都有按钮和游戏内快捷键。打开面板可用鼠标直接点，游戏在前台时可用数字小键盘。面板用绿色和文字标明开启状态，执行一次的按钮只短暂亮起。
 
-## LARP 1.3 兼容性（Windows NVIDIA 版）
+## 已验证的 LARP 启动器（Windows NVIDIA 版）
 
-下列官方启动器均已成功加载修改器 0.3.0 公开版 EXE 自带的 ViceHook 0.3.2 插件。
+新版 LARP 发布后可以直接试用。面板用已知启动器的文件哈希显示版本名称。执行游戏内操作时，修改器 0.3.0 会核对 Kerosene 0.9.2-alpha 和游戏构建 1.0.2.1。
+
+下表记录目前验证过的官方启动器，它们均已成功加载修改器 0.3.0 自带的 ViceHook 0.3.2 插件。后续标签测过后可继续补入。
 
 | LARP 版本 | 已验证的标签 |
 | --- | --- |
@@ -17,7 +19,7 @@ Windows 上的 LARP 故事模式中英文修改器。每项功能都有按钮和
 
 ## 安装与启动
 
-已经能用 LARP 进入故事模式的玩家，只需下载一个 `larp-trainer.exe`，用自己的游戏和存档即可。修改器 0.2.0 实测搭配官方 Windows 版 LARP 1.2.6-rc.1 和游戏 1.0.2.1（1794606036）。面板也能识别官方 LARP 1.2.4 和 1.2.5。[下载 0.3.0 修改器 EXE](https://github.com/Yoshi-233/larp-trainer/releases/download/0.3.0/larp-trainer.exe) · [实测的 LARP 版本](https://github.com/larpcity/larp/releases/tag/v1.2.6-rc.1)
+已经能用 LARP 进入故事模式的玩家，只需下载一个 `larp-trainer.exe`，用自己的游戏和存档即可。修改器 0.2.0 实测搭配官方 Windows 版 LARP 1.2.6-rc.1 和游戏 1.0.2.1（1794606036）。[下载 0.3.0 修改器 EXE](https://github.com/Yoshi-233/larp-trainer/releases/download/0.3.0/larp-trainer.exe) · [实测的 LARP 版本](https://github.com/larpcity/larp/releases/tag/v1.2.6-rc.1)
 
 1. 在 64 位 Windows 10/11 上双击 `larp-trainer.exe` 打开面板。首次启动时跟随 Windows 界面语言，中文系统使用简体中文，其他系统使用英语。随时可在顶部 **Language / 语言** 选择 English 或简体中文；下次打开会沿用选择。EXE 可以放在桌面或 LARP 目录。面板需要 .NET Framework 4.8 或 4.8.1，如果系统提示缺少运行库，安装微软提供的 **4.8 运行时**。[微软运行时下载](https://dotnet.microsoft.com/zh-cn/download/dotnet-framework/net48)
 2. 首次点 **准备运行组件**。ViceHook 和 Kerosene 0.9.2-alpha 已打包在 EXE 中，面板会离线校验并安装。如果有多套 LARP，先点 **选择 LARP 目录**，选中含 `bin\larp.exe` 或 `larp.exe` 的那一套根目录。
@@ -82,7 +84,7 @@ cd larp-trainer
 
 - 修改器通过实际组件目录下的 `Kerosene\lab.run` 发送游戏操作，在同一目录下的 `ViceHook.log` 读取带本次标记的结果。首次操作会检查 Kerosene 版本、游戏构建以及当前角色。快捷键仅在对应的游戏窗口处于前台时触发。
 - 提示未收到回执时，先确认游戏已取消暂停，日志中能看到 `[Kerosene] v0.9.2-alpha ready (game 1794606036,`，并检查选中的游戏目录。已有的其他工具命令会保留。异常退出若遗留 `lab.run`，请先退出游戏和写入它的工具，再将文件重命名备查。
-- 如果重启游戏后面板仍提示尚未加载，请确认实际使用的是上述版本的 LARP，并检查启动环境是否设置了 `LARP_NO_MODS=1`。该设置会禁用插件。多个安装目录里的同名插件会按 LARP 自身的查找顺序生效。[LARP 插件目录说明](https://github.com/larpcity/larp/blob/v1.2.5/apps/larp/src/mods.rs)
+- 如果重启游戏后面板仍提示尚未加载，请核对当前启动器实际使用的插件目录，并检查启动环境是否设置了 `LARP_NO_MODS=1`。该设置会禁用插件。多个安装目录里的同名插件会按 LARP 自身的查找顺序生效。[LARP 插件目录说明](https://github.com/larpcity/larp/blob/v1.2.5/apps/larp/src/mods.rs)
 - 要停用面板准备的组件，请退出游戏，在面板显示的用户插件目录中将 `ViceHook.dll` 和 `Kerosene.asi` 移到备份目录。若其他模组也在使用 ViceHook，请保留该 DLL。`Kerosene` 子目录可能含有个人设置，可以保留或备份。
 
 ## 致谢与许可
