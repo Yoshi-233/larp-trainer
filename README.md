@@ -6,6 +6,17 @@ A keyboard and mouse trainer for LARP story mode on Windows. Set your balance, a
 
 [Download LARP Trainer 0.3.0 for Windows x64](https://github.com/Yoshi-233/larp-trainer/releases/download/0.3.0/larp-trainer.exe) · [Release notes](https://github.com/Yoshi-233/larp-trainer/releases/tag/0.3.0)
 
+## LARP 1.3 compatibility (Windows NVIDIA)
+
+The following official launchers loaded the ViceHook 0.3.2 plugin bundled in the published LARP Trainer 0.3.0 EXE.
+
+| LARP release | Verified tags |
+| --- | --- |
+| 1.3.0 | `v1.3.0` (stable), `v1.3.0-rc.1` |
+| 1.3.1 release candidates | `v1.3.1-rc.1`, `v1.3.1-rc.2`, `v1.3.1-rc.3`, `v1.3.1-rc.3-test1` |
+
+The panel shows **Unrecognized build** for these tags. You can still use the panel when you see this label. The tests stopped before loading a story save, so individual actions such as setting money or enabling invincibility still need in-game verification on these versions. [Windows test results for all six tags](https://github.com/Yoshi-233/larp-trainer/actions/runs/48447710925)
+
 ## Getting started
 
 1. Open `larp-trainer.exe` on 64-bit Windows 10 or 11. You can keep it on your desktop. If Windows asks for .NET Framework, install the [Microsoft .NET Framework 4.8 runtime](https://dotnet.microsoft.com/en-us/download/dotnet-framework/net48).

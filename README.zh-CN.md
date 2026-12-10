@@ -4,6 +4,17 @@
 
 Windows 上的 LARP 故事模式中英文修改器。每项功能都有按钮和游戏内快捷键。打开面板可用鼠标直接点，游戏在前台时可用数字小键盘。面板用绿色和文字标明开启状态，执行一次的按钮只短暂亮起。
 
+## LARP 1.3 兼容性（Windows NVIDIA 版）
+
+下列官方启动器均已成功加载修改器 0.3.0 公开版 EXE 自带的 ViceHook 0.3.2 插件。
+
+| LARP 版本 | 已验证的标签 |
+| --- | --- |
+| 1.3.0 | `v1.3.0`（正式版）、`v1.3.0-rc.1` |
+| 1.3.1 候选版 | `v1.3.1-rc.1`、`v1.3.1-rc.2`、`v1.3.1-rc.3`、`v1.3.1-rc.3-test1` |
+
+这些版本在面板上会显示「未收录的构建」，这条提示不会拦截操作。测试跑到了插件加载；改钱、无敌等功能在这些版本里的实际效果，还需要进入故事模式读档验证。[六个标签的 Windows 测试记录](https://github.com/Yoshi-233/larp-trainer/actions/runs/48447710925)
+
 ## 安装与启动
 
 已经能用 LARP 进入故事模式的玩家，只需下载一个 `larp-trainer.exe`，用自己的游戏和存档即可。修改器 0.2.0 实测搭配官方 Windows 版 LARP 1.2.6-rc.1 和游戏 1.0.2.1（1794606036）。面板也能识别官方 LARP 1.2.4 和 1.2.5。[下载 0.3.0 修改器 EXE](https://github.com/Yoshi-233/larp-trainer/releases/download/0.3.0/larp-trainer.exe) · [实测的 LARP 版本](https://github.com/larpcity/larp/releases/tag/v1.2.6-rc.1)
