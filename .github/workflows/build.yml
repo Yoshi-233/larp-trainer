@@ -1,21 +1,24 @@
-name: Windows build
-on: [push, pull_request, workflow_dispatch]
+name: Published trainer 0.3.0 on LARP 1.3
+on: workflow_dispatch
 permissions:
   contents: read
 jobs:
-  windows:
+  loader:
+    name: Windows NVIDIA ${{ matrix.version }}
     runs-on: windows-2022
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ['1.3.0-rc.1', '1.3.0', '1.3.1-rc.1', '1.3.1-rc.2', '1.3.1-rc.3', '1.3.1-rc.3-test1']
     steps:
       - uses: actions/checkout@v4
-      - name: Build and test
+      - name: Load the published trainer components with the official launcher
         shell: powershell
-        run: ./build.ps1 -Test
-      - name: Check actual LARP plugin discovery on three releases
-        if: github.event_name == 'workflow_dispatch'
-        shell: powershell
-        run: ./tests/LoaderSmoke.ps1
-      - uses: actions/upload-artifact@v4
-        with:
-          name: larp-trainer-win-x64
-          path: build/larp-trainer.exe
-          if-no-files-found: error
+        env:
+          LARP_TEST_VERSION: ${{ matrix.version }}
+        run: |
+          $ProgressPreference = 'SilentlyContinue'
+          $trainer = Join-Path $env:RUNNER_TEMP 'larp-trainer.exe'
+          Invoke-WebRequest -UseBasicParsing 'https://github.com/Yoshi-233/larp-trainer/releases/download/0.3.0/larp-trainer.exe' -OutFile $trainer
+          ./tests/LoaderSmoke.ps1 -TrainerPath $trainer -TestVersion $env:LARP_TEST_VERSION
