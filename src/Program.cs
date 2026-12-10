@@ -8,7 +8,7 @@ using System.Windows.Forms;
 [assembly: AssemblyProduct("larp-trainer")]
 [assembly: AssemblyVersion("0.4.0.0")]
 [assembly: AssemblyFileVersion("0.4.0.0")]
-[assembly: AssemblyInformationalVersion("0.4.0-beta")]
+[assembly: AssemblyInformationalVersion("0.4.0-rc")]
 namespace LarpTrainer {
     internal static class Program {
         [STAThread]

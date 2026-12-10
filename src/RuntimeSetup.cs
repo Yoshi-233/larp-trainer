@@ -52,6 +52,11 @@ namespace LarpTrainer {
         static IOException Conflict(string path) {
             return new IOException(Ui.Text("检测到不同版本的组件，请退出游戏并备份移走冲突文件后重试：") + path);
         }
+        // The published beta can have a different build hash even with the same native sources.
+        static bool PreviousPlugin(string hash) {
+            const string publishedBeta = "6D555A6E854441C8F824328051D8B20B45D45DBEE0BEE80EE277DD3786FDA18D";
+            return hash != PluginHash && (hash == LegacyPlugin || hash == StockPlugin || hash == publishedBeta);
+        }
         static void CheckExisting(string dir, bool manual) {
             foreach (var name in new[] { Hook, Plugin }) {
                 string path = Path.Combine(dir, name);
@@ -59,7 +64,7 @@ namespace LarpTrainer {
                     if ((File.GetAttributes(path) & FileAttributes.ReparsePoint) != 0) throw Conflict(path);
                     string hash = Hash(path);
                     if (name == Hook ? hash != HookHash && hash != LegacyHook :
-                        hash != PluginHash && hash != StockPlugin && hash != LegacyPlugin) throw Conflict(path);
+                        hash != PluginHash && !PreviousPlugin(hash)) throw Conflict(path);
                 }
                 else if (manual) throw new IOException(Ui.Format("已有手动安装缺少 {0}。请补全该安装或备份移走残留组件后重试：{1}", name, dir));
             }
@@ -130,7 +135,7 @@ namespace LarpTrainer {
                             if (!binary && !legacy.ContainsKey(name)) continue;
                             prior = Hash(dest);
                             bool replace = name == Hook ? prior == LegacyHook :
-                                name == Plugin ? prior == LegacyPlugin || prior == StockPlugin : legacy[name] == prior;
+                                name == Plugin ? PreviousPlugin(prior) : legacy[name] == prior;
                             if (replace) {
                                 string backup = Path.Combine(stage,"previous",name);
                                 Directory.CreateDirectory(Path.GetDirectoryName(backup));

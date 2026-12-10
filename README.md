@@ -4,13 +4,13 @@ English · [简体中文](README.zh-CN.md)
 
 A keyboard and mouse trainer for LARP story mode on Windows. Set your balance, adjust player stats, clear a wanted level or enable a toggle from the panel or with a numpad shortcut. The panel shows active toggles in green and plays different sounds when you turn them on and off.
 
-[Download 0.4.0-beta for Windows x64](https://github.com/Yoshi-233/larp-trainer/releases/download/0.4.0-beta/larp-trainer.exe) · [Beta release notes](https://github.com/Yoshi-233/larp-trainer/releases/tag/0.4.0-beta) · [Stable 0.3.0](https://github.com/Yoshi-233/larp-trainer/releases/tag/0.3.0)
+[Download 0.4.0-rc for Windows x64](https://github.com/Yoshi-233/larp-trainer/releases/download/0.4.0-rc/larp-trainer.exe) · [RC release notes](https://github.com/Yoshi-233/larp-trainer/releases/tag/0.4.0-rc) · [Stable 0.3.0](https://github.com/Yoshi-233/larp-trainer/releases/tag/0.3.0)
 
-## Beta story tools
+## RC story tools
 
 Close LARP, select its launcher folder and click **Set up components**. In free roam, choose a **Story tool** and click **Run / open in game**. Quick actions run in the current session. Editors open at their corresponding game menu. The panel distinguishes an opened menu, a toggle state, a dispatched callback and a refusal. A dispatched callback still needs visual confirmation.
 
-| Area | Available in the Beta |
+| Area | Available in the RC |
 | --- | --- |
 | Player and movement | Restore health and body protection, clean player, no ragdoll, wanted level and lock, sprint multiplier, super jump, midair dash, three-second anti-gravity and noclip. |
 | Vehicles and weapons | Spawn and tune vehicles, repair, wash, flip, stop, refuel, set power or speed, hold vehicle protection, replenish reserve ammo, no reload, weapon catalogues, loadouts and bullet effects. |
@@ -20,11 +20,11 @@ Close LARP, select its launcher folder and click **Set up components**. In free 
 
 **Four favourites** start at Ctrl + Num 6–9 (heal, repair, named places and air dash). Choose a slot, tool and binding, then save it. Controller shortcuts are opt-in (XInput Back + A/B/X/Y). Keyboard and controller shortcuts require the game in front. Game-menu navigation uses arrows, Enter and Backspace. The F5 Kerosene menu is available separately.
 
-**Menyoo setup** downloads the unmodified official 3.4.5 archive on demand (70 MiB), verifies its SHA-256 and runs its installer for your selected launcher. Start LARP and press RB + D-pad Down or F7. Rebind F7 if it conflicts with LARP first person. Test gameplay changes in single-player; co-op is a separate Menyoo feature. This Beta needs live feedback on visible gameplay effects, controllers and multiplayer. [Menyoo features](https://github.com/joeplenty/menyoo-dx12/blob/v3.4.5/docs/FEATURES.md) · [Chinese testing guide](docs/0.4.0-beta.zh-CN.md)
+**Menyoo setup** downloads the unmodified official 3.4.5 archive on demand (70 MiB), verifies its SHA-256 and runs its installer for your selected launcher. Start LARP and press RB + D-pad Down or F7. Rebind F7 if it conflicts with LARP first person. Test gameplay changes in single-player; co-op is a separate Menyoo feature. This RC needs live feedback on visible gameplay effects, controllers and multiplayer. [Menyoo features](https://github.com/joeplenty/menyoo-dx12/blob/v3.4.5/docs/FEATURES.md) · [Chinese testing guide](docs/0.4.0-rc.zh-CN.md)
 
 ## Verified LARP launchers (Windows NVIDIA)
 
-You can try a newer LARP launcher as soon as it is available. The trainer uses known launcher hashes to display a version label. For in-game actions, trainer 0.4.0-beta checks for Kerosene 0.10.1-alpha and game build 1.0.2.1.
+You can try a newer LARP launcher as soon as it is available. The trainer uses known launcher hashes to display a version label. For in-game actions, trainer 0.4.0-rc checks for Kerosene 0.10.1-alpha and game build 1.0.2.1.
 
 This table records the official launchers tested so far. Each one loaded the ViceHook 0.3.2 plugin bundled with trainer 0.3.0. New tags can be added as they are verified.
 
@@ -33,7 +33,7 @@ This table records the official launchers tested so far. Each one loaded the Vic
 | 1.3.0 | `v1.3.0` (stable), `v1.3.0-rc.1` |
 | 1.3.1 release candidates | `v1.3.1-rc.1`, `v1.3.1-rc.2`, `v1.3.1-rc.3`, `v1.3.1-rc.3-test1` |
 
-The panel shows **Unrecognized build** for these tags. You can still use the panel when you see this label. The tests stopped before loading a story save, so individual actions such as setting money or enabling invincibility still need in-game verification on these versions. [Windows test results for all six tags](https://github.com/Yoshi-233/larp-trainer/actions/runs/48447710925)
+The RC identifies the Windows NVIDIA build of v1.3.1-rc.3 by its executable hash. The other builds in the table can show **Unrecognized build**. The linked tests cover plugin discovery. [Windows test results for all six tags](https://github.com/Yoshi-233/larp-trainer/actions/runs/48447710925)
 
 ## Getting started
 
@@ -72,7 +72,7 @@ Select the character in game, then press **Alt + Num 6**. Save normally and exit
 
 Wait for the panel to show the verified levels, then start LARP and choose **Continue**. Jason’s strength cap is 4, Lucia’s is 5, and both cardio caps are 4. The operation uses the latest story autosave. It checks the new revision before publishing it and preserves manual saves, the other protagonist and body weight. If you use a custom `LARP_DATA_DIR`, start the trainer with the same setting. The in-game workout counter has been tested. Daily progress on the phone’s fitness page still needs verification.
 
-## Teleport and collectible groups (0.4.0-beta)
+## Teleport and collectible groups (0.4.0-rc)
 
 | Shortcut | Action |
 | --- | --- |

@@ -143,7 +143,7 @@ namespace LarpTrainer {
         internal static string ParseToolReceipt(Entry tool,string report,out int tone) {
             string prefix="trainer "+tool.Id+" ";
             string line=report.Split('\n').LastOrDefault(x=>x.StartsWith(prefix,StringComparison.Ordinal));
-            if(line==null) throw new IOException(B("Missing Beta runtime receipt. Close LARP and set up components again.","缺少 Beta 组件回执。请退出 LARP，重新准备运行组件。"));
+            if(line==null) throw new IOException(B("Missing runtime receipt. Close LARP and set up components again.","缺少组件回执。请退出 LARP，重新准备运行组件。"));
             string value=line.Substring(prefix.Length).Trim();
             tone=value=="on" || value=="temporary" ? 0 : value=="off" ? 1 : 2;
             switch(value) {

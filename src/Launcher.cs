@@ -76,6 +76,7 @@ namespace LarpTrainer {
                     case "81c91bd9cb52651537b29d1d1e05b83b15b553514357d7ad21eeed4db2c8f897": return "1.2.4";
                     case "90c4ca5a645f60d2ff1ea21f04ca2650e14041503b1f17d0179b3998ad86389d": return "1.2.5";
                     case "62d78fe11dd3ae0d8da685df95b7f5a0fdc28ba5f061db7185bb47f948fa77ac": return "1.2.6-rc.1";
+                    case "cb992ae9a72b8b2f34d681796bf3fdd59bf88f9ea70cad04a57653709dac1081": return "1.3.1-rc.3";
                     default: return "未收录的构建";
                 }
             }

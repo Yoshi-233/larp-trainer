@@ -41,7 +41,7 @@ namespace LarpTrainer {
                 string zip = Path.Combine(stage,"upstream.zip");
                 using (var web = new WebClient()) {
                     ServicePointManager.SecurityProtocol |= SecurityProtocolType.Tls12;
-                    web.Headers["User-Agent"] = "LARP-Trainer/0.4.0-beta";
+                    web.Headers["User-Agent"] = "LARP-Trainer/0.4.0-rc";
                     await web.DownloadFileTaskAsync(new Uri("https://github.com/joeplenty/menyoo-dx12/releases/download/v3.4.5/" + Archive + ".zip"),zip);
                 }
                 string script = await Task.Run(() => Expand(zip,stage));
