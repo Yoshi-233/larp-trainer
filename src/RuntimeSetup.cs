@@ -106,6 +106,7 @@ namespace LarpTrainer {
             Directory.CreateDirectory(parent);
             string stage = Path.Combine(parent, ".trainer-setup-" + Guid.NewGuid().ToString("N"));
             Directory.CreateDirectory(stage);
+            bool keepBackups = false;
             try {
                 var names = Unpack(stage);
                 if (!Directory.Exists(target)) { Directory.Move(stage, target); return true; }
@@ -131,7 +132,8 @@ namespace LarpTrainer {
                             bool replace = name == Hook ? prior == LegacyHook :
                                 name == Plugin ? prior == LegacyPlugin || prior == StockPlugin : legacy[name] == prior;
                             if (replace) {
-                                string backup = Path.Combine(stage, Guid.NewGuid().ToString("N"));
+                                string backup = Path.Combine(stage,"previous",name);
+                                Directory.CreateDirectory(Path.GetDirectoryName(backup));
                                 File.Replace(Path.Combine(stage,name), dest, backup);
                                 replaced.Add(dest,backup);
                             } else if (binary && prior != (name == Hook ? HookHash : PluginHash)) throw Conflict(dest);
@@ -143,12 +145,18 @@ namespace LarpTrainer {
                     }
                     return added.Count != 0 || replaced.Count != 0;
                 } catch {
-                    foreach (var pair in replaced) File.Replace(pair.Value,pair.Key,null);
-                    foreach (string path in added) File.Delete(path);
+                    keepBackups = true;
+                    try {
+                        foreach (var pair in replaced) File.Replace(pair.Value,pair.Key,null);
+                        foreach (string path in added) File.Delete(path);
+                        keepBackups = false;
+                    } catch (Exception restoreError) {
+                        throw new IOException("Component rollback: " + stage,restoreError);
+                    }
                     throw;
                 }
             } finally {
-                if (Directory.Exists(stage)) Directory.Delete(stage, true);
+                if (!keepBackups && Directory.Exists(stage)) Directory.Delete(stage, true);
             }
         }
     }
