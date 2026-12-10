@@ -23,7 +23,7 @@ namespace LarpTrainer {
                     // A 0.2.0 configuration with a bank balance above the wallet limit.
                     var legacy = new[] { dir, "1", "123456", "2", "1", "3", "17", "68" };
                     File.WriteAllLines(settings, legacy);
-                    using (var panel = new Panel(settings)) {
+                    using (var panel = new Panel(settings, false)) {
                         panel.Show(); Application.DoEvents();
                         var tools = (ComboBox)panel.Controls.Find("BetaTools",true)[0];
                         if (tools.Items.Count != Panel.Catalogue.Count || tools.Items.Count < 50) return 8;
@@ -52,7 +52,7 @@ namespace LarpTrainer {
                         if (!panel.Visible || !panel.Text.Contains(Application.ProductVersion)) return 1;
                     }
                     Ui.Chinese = false;
-                    using (var reopened = new Panel(settings)) {
+                    using (var reopened = new Panel(settings, false)) {
                         if (((ComboBox)reopened.Controls.Find("Language",true)[0]).SelectedIndex != 1) return 1;
                         return reopened.Controls.Find("Action0",true)[0].Text.Contains("无敌") ? 0 : 1;
                     }

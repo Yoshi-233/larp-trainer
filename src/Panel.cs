@@ -110,7 +110,7 @@ namespace LarpTrainer {
             actions[key] = button;
             grid.Controls.Add(button);
         }
-        internal Panel(string file) {
+        internal Panel(string file, bool monitorGame = true) {
             settingsFile = file;
             Text = "LARP Trainer  ·  " + Application.ProductVersion;
             Font = new Font("Microsoft YaHei UI", 10);
@@ -192,7 +192,8 @@ namespace LarpTrainer {
             foreach (var box in new[] {bond,role,profile}) box.SelectedIndexChanged += delegate { Save(); };
             detected.Text = Ui.Text("正在检测已启动的 LARP…");
             status.Text = Ui.Text("第一次使用请点「准备运行组件」，再正常启动游戏。");
-            timer.Tick += delegate { TickKeys(); }; timer.Start();
+            timer.Tick += delegate { TickKeys(); };
+            if (monitorGame) timer.Start();
             FormClosing += OnClose;
         }
         void TranslatePanel() {
